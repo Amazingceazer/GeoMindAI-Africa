@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+.venv/
+venv/
+
+# Build output and caches
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+*.log
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+
+# Local backups and archives
+*.tar.gz
+*.backup
+*.backup-*
+*.before-*
+*.bak
+
+# Original upstream GeoLibre clone
+/backend/GeoLibre/
+
+# Old project copies and local backup folders
+/backup/
+/backups/
+/frontend_mvp_backup/
+/file from zip/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Frontend local backups and temporary recovery copies
+/frontend/backup/
+/frontend/backups/
+/frontend/README.damaged-20261105.md
+
+*.save
+docs/architecture

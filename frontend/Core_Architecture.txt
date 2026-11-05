@@ -1,0 +1,17 @@
+User Query
+    ↓
+Chat Interface
+    ↓
+Planner Agent (Intent Recognition)
+    ↓
+Dataset Agent (Data Retrieval)
+    ↓
+GIS Agent (Spatial Analysis)
+    ↓
+GeoLibre Engine (Processing)
+    ↓
+Visualization (Map Rendering)
+    ↓
+Report Agent (PDF Generation)
+    ↓
+Response/Answer

@@ -1,0 +1,251 @@
+GeoMind AI/
+├── .env.example                     # Environment variables template
+├── .gitignore                       # Git ignore rules
+├── README.md                        # This file
+├── LICENSE                          # MIT License
+├── requirements.txt                 # Python dependencies
+├── pyproject.toml                   # Python project config
+├── docker-compose.yml               # Docker orchestration
+├── Makefile                         # Common development commands
+├── CONTRIBUTING.md                  # Contribution guidelines
+│
+├── apps/                            # Application entry points
+│   ├── dashboard/                   # Main dashboard app
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── routes.py
+│   │   └── templates/
+│   ├── web/                         # Web interface (Next.js)
+│   │   ├── pages/
+│   │   ├── public/
+│   │   └── server.js
+│   ├── api/                         # FastAPI REST API
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── config.py
+│   │   ├── models.py
+│   │   ├── routes/
+│   │   │   ├── auth.py
+│   │   │   ├── datasets.py
+│   │   │   ├── agents.py
+│   │   │   ├── reports.py
+│   │   │   └── chat.py
+│   │   ├── services/
+│   │   │   ├── geospatial.py
+│   │   │   ├── agent_service.py
+│   │   │   └── rag_service.py
+│   │   └── dependencies.py
+│   └── desktop/                     # Electron desktop app
+│
+├── agents/                          # AI Agent implementations
+│   ├── __init__.py
+│   ├── base_agent.py                # Abstract base class
+│   ├── agent_orchestrator.py        # Agent coordination
+│   ├── planner/                     # Workflow planning agent
+│   │   ├── planner.py
+│   │   ├── intent_parser.py
+│   │   └── workflow_builder.py
+│   ├── flood/                       # Flood risk analysis agent
+│   │   ├── flood_agent.py
+│   │   ├── flood_models.py
+│   │   └── risk_calculator.py
+│   ├── erosion/                     # Erosion analysis agent
+│   │   ├── erosion_agent.py
+│   │   ├── usle_model.py
+│   │   └── sediment_analysis.py
+│   ├── agriculture/                 # Agriculture & crop analysis
+│   │   ├── agri_agent.py
+│   │   ├── ndvi_analysis.py
+│   │   └── crop_monitoring.py
+│   ├── urban/                       # Urban planning agent
+│   │   ├── urban_agent.py
+│   │   ├── expansion_analysis.py
+│   │   └── infrastructure_planning.py
+│   ├── environmental/               # Environmental monitoring
+│   │   ├── env_agent.py
+│   │   └── ecosystem_health.py
+│   ├── report/                      # Report generation agent
+│   │   ├── report_agent.py
+│   │   ├── report_generator.py
+│   │   └── templates/
+│   └── downloader/                  # Data retrieval agent
+│       ├── downloader_agent.py
+│       ├── osm_downloader.py
+│       ├── satellite_downloader.py
+│       ├── dem_downloader.py
+│       └── weather_downloader.py
+│
+├── geospatial/                      # Geospatial processing engine
+│   ├── __init__.py
+│   ├── geolibre/                    # Core geospatial library
+│   │   ├── core.py
+│   │   ├── renderer.py
+│   │   ├── layer_manager.py
+│   │   ├── styling.py
+│   │   └── export.py
+│   ├── raster/                      # Raster processing
+│   │   ├── processing.py
+│   │   ├── analysis.py
+│   │   └── transformations.py
+│   ├── vector/                      # Vector processing
+│   │   ├── processing.py
+│   │   ├── analysis.py
+│   │   └── geoprocessing.py
+│   ├── terrain/                     # Terrain & elevation
+│   │   ├── elevation.py
+│   │   ├── slope.py
+│   │   └── hydrology.py
+│   └── processing/                  # Processing pipelines
+│       ├── pipeline.py
+│       └── steps/
+│
+├── rag/                             # RAG (Retrieval-Augmented Generation)
+│   ├── __init__.py
+│   ├── engine.py                    # RAG engine core
+│   ├── retriever.py                 # Document retrieval
+│   ├── generator.py                 # Response generation
+│   ├── documents/                   # Document management
+│   │   ├── ingestion.py
+│   │   ├── parser.py
+│   │   ├── chunking.py
+│   │   └── indexer.py
+│   ├── embeddings/                  # Embedding generation
+│   │   ├── embedder.py
+│   │   ├── utils.py
+│   │   └── cache.py
+│   ├── vector_db/                   # Vector database
+│   │   ├── base.py
+│   │   ├── pgvector.py
+│   │   ├── qdrant.py
+│   │   └── milvus.py
+│   └── pipelines/                   # RAG pipelines
+│       ├── qa_pipeline.py
+│       ├── search_pipeline.py
+│       └── summarization_pipeline.py
+│
+├── datasets/                        # Data source integrations
+│   ├── __init__.py
+│   ├── base.py                      # Dataset base class
+│   ├── manager.py                   # Dataset management
+│   ├── catalog.py                   # Dataset catalog
+│   ├── satellite/                   # Sentinel-2, Landsat
+│   │   ├── sentinel.py
+│   │   ├── landsat.py
+│   │   ├── modis.py
+│   │   └── downloader.py
+│   ├── elevation/                   # SRTM DEM, Copernicus
+│   │   ├── srtm.py
+│   │   ├── copernicus.py
+│   │   └── nasa.py
+│   ├── weather/                     # CHIRPS, ERA5
+│   │   ├── chirps.py
+│   │   ├── era5.py
+│   │   └── openweather.py
+│   ├── population/                  # WorldPop, GHSL
+│   │   ├── worldpop.py
+│   │   ├── ghsl.py
+│   │   └── osmnx.py
+│   ├── landcover/                   # ESA WorldCover, CORINE
+│   │   ├── esa_worldcover.py
+│   │   ├── corine.py
+│   │   └── globeland.py
+│   └── osm/                         # OpenStreetMap
+│       ├── overpass.py
+│       ├── osm_utils.py
+│       └── poi_extractor.py
+│
+├── reports/                         # Report generation templates
+│   ├── __init__.py
+│   ├── generator.py
+│   ├── exporter.py
+│   ├── templates/
+│   │   ├── base/
+│   │   ├── flood/
+│   │   ├── urban/
+│   │   └── environmental/
+│   └── static/
+│
+├── ui/                              # UI components & styles
+│   ├── __init__.py
+│   ├── components/
+│   ├── styles/
+│   └── widgets/
+│
+├── frontend/                        # React/Next.js frontend
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── next.config.js
+│   ├── tailwind.config.js
+│   ├── public/
+│   │   ├── images/
+│   │   ├── icons/
+│   │   └── fonts/
+│   └── src/
+│       ├── app/                     # Next.js App Router
+│       ├── components/              # React components
+│       │   ├── ui/
+│       │   ├── maps/
+│       │   ├── chat/
+│       │   └── dashboard/
+│       ├── hooks/                   # Custom hooks
+│       ├── store/                   # State management
+│       ├── utils/                   # Utilities
+│       └── types/                   # TypeScript types
+│
+├── app/                             # Backend application
+│   ├── __init__.py
+│   ├── main.py                      # FastAPI entry point
+│   ├── config.py                    # Configuration
+│   ├── models.py                    # Data models
+│   ├── dependencies.py              # Dependency injection
+│   ├── routes/                      # API routes
+│   │   ├── auth.py
+│   │   ├── datasets.py
+│   │   ├── agents.py
+│   │   ├── reports.py
+│   │   ├── chat.py
+│   │   ├── maps.py
+│   │   └── projects.py
+│   ├── services/                    # Business logic
+│   │   ├── auth_service.py
+│   │   ├── dataset_service.py
+│   │   ├── agent_service.py
+│   │   ├── report_service.py
+│   │   └── geospatial_service.py
+│   ├── middleware/                  # Middleware
+│   │   ├── auth.py
+│   │   ├── cors.py
+│   │   ├── logging.py
+│   │   └── rate_limit.py
+│   ├── models/                      # SQLAlchemy models
+│   │   ├── user.py
+│   │   ├── project.py
+│   │   ├── dataset.py
+│   │   ├── analysis.py
+│   │   └── report.py
+│   ├── schemas/                     # Pydantic schemas
+│   │   ├── user.py
+│   │   ├── project.py
+│   │   ├── dataset.py
+│   │   ├── analysis.py
+│   │   └── report.py
+│   ├── database/                    # Database operations
+│   │   ├── connection.py
+│   │   ├── migrations/
+│   │   └── seeds/
+│   └── utils/
+│
+├── docker/                          # Docker configuration
+│   ├── Dockerfile.backend
+│   ├── Dockerfile.frontend
+│   ├── docker-compose.yml
+│   ├── docker-compose.prod.yml
+│   ├── nginx.conf
+│   └── scripts/
+│
+└── tests/                           # Test suite
+    ├── unit/
+    ├── integration/
+    ├── e2e/
+    ├── fixtures/
+    └── conftest.py
