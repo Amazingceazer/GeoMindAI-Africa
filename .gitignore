@@ -53,3 +53,6 @@ Thumbs.db
 
 *.save
 docs/architecture
+
+# Local community report database and uploaded evidence
+/backend/geomind_ai/data/

@@ -745,6 +745,8 @@ select:focus-visible {
 }
 
 .flood-workspace { min-width: 0; display: grid; grid-template-rows: 64px minmax(0, 1fr); }
+
+.flood-workspace { grid-template-rows: 54px 64px minmax(0, 1fr); }
 .flood-topbar {
   position: relative;
   z-index: 30;
@@ -2776,7 +2778,18 @@ select:focus-visible {
   backdrop-filter: blur(12px);
 }
 .geomind-chat-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
   min-height: 42px;
+  max-height: 180px;
+  resize: none;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.5;
   border-color: var(--color-line);
   background: var(--color-bg);
   color: var(--color-primary-text);
@@ -3482,5 +3495,2689 @@ select:focus-visible {
 
   .result-item:hover {
     transform: none;
+  }
+}
+
+
+/* GEOMINDAI EXPERIENCE-ADAPTIVE DASHBOARD */
+
+/* Workspace experience selector */
+.workspace-dropdown {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.workspace-dropdown > summary {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-primary-text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.workspace-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+
+.workspace-dropdown > summary:hover,
+.workspace-dropdown[open] > summary {
+  border-color: var(--color-primary);
+}
+
+.workspace-dropdown > summary:focus-visible,
+.workspace-dropdown-menu button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.workspace-dropdown-menu {
+  position: absolute;
+  z-index: 70;
+  top: calc(100% + 7px);
+  right: 0;
+  display: grid;
+  min-width: 190px;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px var(--color-shadow);
+}
+
+.workspace-dropdown-menu button {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--color-secondary-text);
+  font-size: 12px;
+  text-align: left;
+}
+
+.workspace-dropdown-menu button:hover,
+.workspace-dropdown-menu button.is-current {
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+/* Short guidance changes with the selected workspace. */
+.experience-context {
+  margin: 10px 0 0;
+  padding: 9px 10px;
+  border-left: 2px solid var(--color-primary);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+  color: var(--color-secondary-text);
+  font-size: 11px;
+  font-weight: 450;
+  line-height: 1.55;
+}
+
+/* Reorder the same five modules to match each workspace.
+   No module is removed or disabled. */
+.workspace-controls button {
+  order: 0;
+}
+
+/* Community: local hazards and essential services first. */
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(1) { order: 1; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(3) { order: 2; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(2) { order: 3; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(5) { order: 4; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(4) { order: 5; }
+
+/* Professional: spatial and technical assessment tools first. */
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(1) { order: 1; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(2) { order: 2; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(4) { order: 3; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(3) { order: 4; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(5) { order: 5; }
+
+/* Organisation: community-level assessment and environmental context first. */
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(5) { order: 1; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(1) { order: 2; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(3) { order: 3; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(2) { order: 4; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(4) { order: 5; }
+
+@media (max-width: 780px) {
+  .workspace-dropdown > summary {
+    min-height: 34px;
+    gap: 5px;
+    padding-inline: 8px;
+    font-size: 10px;
+  }
+
+  .workspace-dropdown-menu {
+    right: 0;
+    max-width: min(220px, calc(100vw - 24px));
+  }
+
+  .experience-context {
+    font-size: 10px;
+  }
+}
+
+/* Farmer Intelligence and Community Reports */
+.field-intelligence-panel,
+.community-reports-panel {
+  position: absolute;
+  z-index: 23;
+  right: 12px;
+  bottom: 62px;
+  display: flex;
+  width: min(420px, calc(100% - 24px));
+  max-height: min(68%, 650px);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--color-surface) 97%, transparent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .2);
+  color: var(--color-secondary-text);
+  backdrop-filter: blur(16px);
+}
+
+.field-intelligence-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.field-intelligence-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0;
+  color: var(--color-primary-text);
+  font-size: 15px;
+}
+
+.field-intelligence-header p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.field-intelligence-header > button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 7px;
+}
+
+.field-intelligence-header > button:hover {
+  background: var(--color-bg);
+}
+
+.field-intelligence-eyebrow {
+  color: var(--color-muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.field-intelligence-content {
+  overflow-y: auto;
+  padding: 12px 15px 16px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.field-intelligence-content > p {
+  margin: 0 0 10px;
+}
+
+.field-intelligence-section {
+  padding: 11px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.field-intelligence-section h3,
+.field-intelligence-warning h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--color-primary-text);
+  font-size: 11px;
+}
+
+.field-intelligence-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field-intelligence-section-title button,
+.community-report-form button,
+.report-receipt button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.field-intelligence-section-title button:disabled,
+.community-report-form button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.field-intelligence-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 9px 0;
+}
+
+.field-intelligence-metrics > div {
+  display: grid;
+  gap: 3px;
+  padding: 9px;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: var(--color-bg);
+}
+
+.field-intelligence-metrics small,
+.field-intelligence-forecast span,
+.field-intelligence-markets small {
+  color: var(--color-muted);
+  font-size: 9px;
+}
+
+.field-intelligence-metrics strong {
+  color: var(--color-primary-text);
+  font-size: 13px;
+}
+
+.field-intelligence-content h4 {
+  margin: 10px 0 5px;
+  color: var(--color-primary-text);
+  font-size: 10px;
+}
+
+.field-intelligence-forecast {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 6px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.field-intelligence-forecast strong {
+  color: var(--color-primary-text);
+}
+
+.field-intelligence-markets {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.field-intelligence-markets li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.field-intelligence-markets li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.field-intelligence-note,
+.field-intelligence-source {
+  color: var(--color-muted);
+  font-size: 9px;
+}
+
+.field-intelligence-warning {
+  padding: 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-bg);
+}
+
+.field-intelligence-warning p {
+  margin: 0;
+  font-size: 10px;
+}
+
+.community-report-form {
+  display: grid;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.community-report-form label {
+  display: grid;
+  gap: 5px;
+  color: var(--color-primary-text);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.community-report-form input,
+.community-report-form select,
+.community-report-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: var(--color-bg);
+  color: var(--color-primary-text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.community-report-form textarea {
+  resize: vertical;
+}
+
+.community-report-form button,
+.report-receipt button {
+  min-height: 35px;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: white;
+}
+
+.report-coordinate {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 9px;
+}
+
+.report-error {
+  margin: 0;
+  color: #dc2626;
+  font-size: 10px;
+}
+
+.report-receipt {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-bg);
+}
+
+.report-receipt strong {
+  color: var(--color-primary-text);
+}
+
+.report-receipt p,
+.report-receipt small {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.report-receipt code {
+  overflow-wrap: anywhere;
+  color: var(--color-primary-text);
+  font-size: 10px;
+}
+
+.verified-community-report {
+  display: grid;
+  gap: 4px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.verified-community-report strong {
+  color: var(--color-primary-text);
+}
+
+.verified-community-report p {
+  margin: 0;
+}
+
+.verified-community-report small {
+  color: var(--color-muted);
+  font-size: 9px;
+}
+
+@media (max-width: 700px) {
+  .field-intelligence-panel,
+  .community-reports-panel {
+    right: 8px;
+    bottom: 58px;
+    width: calc(100% - 16px);
+    max-height: 58%;
+  }
+
+  .workspace-controls {
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+}
+
+/* Community Reports: evidence and consent controls */
+.report-location-card,
+.report-evidence-card {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 9px;
+  background: var(--color-bg);
+}
+
+.report-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-primary-text);
+  font-size: 11px;
+}
+
+.report-section-heading span {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.report-location-card > p,
+.report-evidence-card > p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.report-secondary-button,
+.report-upload-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-line) !important;
+  border-radius: 7px;
+  background: var(--color-bg) !important;
+  color: var(--color-primary-text) !important;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.report-upload-control {
+  position: relative;
+  width: fit-content;
+  overflow: hidden;
+}
+
+.report-upload-control input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.report-privacy-warning {
+  padding: 8px;
+  border-left: 3px solid #d97706;
+  background: var(--color-bg);
+  color: var(--color-primary-text) !important;
+}
+
+.report-consent-control {
+  display: flex !important;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 8px !important;
+  color: var(--color-muted) !important;
+  font-size: 10px !important;
+  font-weight: 400 !important;
+  line-height: 1.5;
+}
+
+.report-consent-control input {
+  width: auto !important;
+  margin: 2px 0 0;
+}
+
+.report-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.report-preview-item {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+}
+
+.report-preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.report-preview-item button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  min-height: 23px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .75);
+  color: white;
+}
+
+.report-video-preview {
+  display: grid;
+  gap: 6px;
+}
+
+.report-video-preview video {
+  width: 100%;
+  max-height: 180px;
+  border-radius: 7px;
+  background: #000;
+}
+
+.report-video-preview button {
+  width: fit-content;
+  min-height: 28px;
+  padding: 5px 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
+  color: var(--color-primary-text);
+  font-size: 10px;
+}
+
+.verified-community-report a {
+  width: fit-content;
+  color: var(--color-primary);
+  font-size: 10px;
+  text-decoration: underline;
+}
+
+/* GeoMindAI central brand identity */
+.geomind-brand-mark {
+  background: transparent;
+  box-shadow: none;
+  transition: transform .2s ease;
+}
+
+.geomind-brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.group:hover .geomind-brand-mark {
+  transform: translateY(-1px);
+}
+
+/* Keep the header mark consistent with the actual brand asset. */
+.landing-page .site-header button.group > span:first-child {
+  background: transparent;
+  box-shadow: none;
+}
+
+.landing-page .site-header button.group:hover > span:first-child {
+  background: transparent;
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+/* Accessible keyboard interaction for icon controls. */
+.icon-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+
+/* GEOMINDAI VISUAL REFINEMENT — THEME SWITCH AND DASHBOARD CONTROLS */
+
+/* Compact sliding light/dark switch */
+.theme-switch {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 64px;
+  align-items: center;
+  width: 64px;
+  height: 34px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.theme-switch.is-light {
+  background: #e9eee6;
+  border-color: #d5dfd3;
+}
+
+.theme-switch.is-dark {
+  background: #17263a;
+  border-color: #34445a;
+}
+
+.theme-switch-symbol {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  width: 26px;
+  height: 32px;
+  place-items: center;
+  pointer-events: none;
+}
+
+.theme-switch-moon {
+  left: 3px;
+  color: #dce6f2;
+}
+
+.theme-switch-sun {
+  right: 3px;
+  color: #9a6b20;
+}
+
+.theme-switch-thumb {
+  position: absolute;
+  z-index: 2;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f9f8f6;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .18);
+  transition: transform .22s ease, background .22s ease;
+  pointer-events: none;
+}
+
+.theme-switch.is-light .theme-switch-thumb {
+  transform: translateX(30px);
+  background: #124e3f;
+}
+
+.theme-switch.is-dark .theme-switch-thumb {
+  transform: translateX(0);
+  background: #f9f8f6;
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Dashboard module selector */
+.flood-app .workspace-controls {
+  width: max-content;
+  max-width: calc(100% - 24px);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 97%, transparent);
+  box-shadow: 0 5px 18px rgba(18, 40, 30, .10);
+}
+
+.flood-app .workspace-controls::-webkit-scrollbar {
+  display: none;
+}
+
+.flood-app .workspace-controls button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 37px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-secondary-text);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+
+.flood-app .workspace-controls button > svg {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 4px;
+  border-radius: 7px;
+  background: #edf3ed;
+  color: #347653;
+  stroke-width: 1.8;
+  transition: background .16s ease, color .16s ease;
+}
+
+.flood-app .workspace-controls button:hover {
+  border-color: var(--color-line);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  color: var(--color-primary-text);
+}
+
+.flood-app .workspace-controls button.active {
+  border-color: #124e3f;
+  background: #124e3f;
+  color: #fff;
+}
+
+.flood-app .workspace-controls button.active > svg {
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+}
+
+/* Community: local hazards and practical community tools first. */
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(1) { order: 1; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(3) { order: 2; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(2) { order: 3; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(6) { order: 4; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(5) { order: 5; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(7) { order: 6; }
+.flood-app[data-experience="community"] .workspace-controls button:nth-child(4) { order: 7; }
+
+/* Professional: spatial and technical assessment first. */
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(1) { order: 1; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(2) { order: 2; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(4) { order: 3; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(3) { order: 4; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(5) { order: 5; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(6) { order: 6; }
+.flood-app[data-experience="professional"] .workspace-controls button:nth-child(7) { order: 7; }
+
+/* Organisation: community conditions and reporting first. */
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(5) { order: 1; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(7) { order: 2; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(1) { order: 3; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(4) { order: 4; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(2) { order: 5; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(3) { order: 6; }
+.flood-app[data-experience="organisation"] .workspace-controls button:nth-child(6) { order: 7; }
+
+@media (max-width: 780px) {
+  .flood-app .workspace-controls {
+    width: calc(100% - 16px);
+    max-width: calc(100% - 16px);
+    justify-content: flex-start;
+  }
+
+  .flood-app .workspace-controls button {
+    min-height: 35px;
+    padding-inline: 9px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch,
+  .theme-switch-thumb,
+  .flood-app .workspace-controls button,
+  .flood-app .workspace-controls button > svg {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   GEOMINDAI — EXPERIENCE-SPECIFIC WORKSPACE REFINEMENT
+   Shared intelligence, three distinct working experiences.
+   Presentation only: preserve existing React behaviour.
+   ========================================================= */
+
+/* Shared foundation */
+.flood-app[data-experience] {
+  --workspace-accent: #00a86b;
+  --workspace-accent-soft: rgba(0, 168, 107, 0.08);
+  --workspace-radius: 12px;
+}
+
+.flood-app[data-experience] .flood-sidebar {
+  background: var(--color-surface);
+}
+
+.flood-app[data-experience] .assessment-title {
+  border-top-color: var(--color-line);
+}
+
+.flood-app[data-experience] .experience-context {
+  padding: 10px 11px;
+  border-left: 2px solid var(--workspace-accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--workspace-accent-soft);
+  line-height: 1.6;
+}
+
+.flood-app[data-experience] .flood-topbar {
+  min-width: 0;
+}
+
+.flood-app[data-experience] .workspace-dropdown summary {
+  border-radius: 9px;
+}
+
+.flood-app[data-experience] .map-stage {
+  min-width: 0;
+  min-height: 500px;
+}
+
+/* COMMUNITY
+   Accessible language, practical tools and local context. */
+.flood-app[data-experience="community"] {
+  --workspace-accent: #00a86b;
+  --workspace-accent-soft: rgba(0, 168, 107, 0.08);
+}
+
+.flood-app[data-experience="community"] .assessment-title h1 {
+  font-size: 24px;
+  letter-spacing: -0.035em;
+}
+
+.flood-app[data-experience="community"] .state-fact-card {
+  border-radius: var(--workspace-radius);
+  box-shadow: 0 3px 14px rgba(20, 50, 35, 0.045);
+}
+
+.flood-app[data-experience="community"] .workspace-controls button {
+  border-radius: 9px;
+}
+
+.flood-app[data-experience="community"] .workspace-controls button.active {
+  box-shadow: none;
+}
+
+/* PROFESSIONAL
+   Map-first workspace and restrained technical controls. */
+.flood-app[data-experience="professional"] {
+  --workspace-accent: #247c63;
+  --workspace-accent-soft: rgba(36, 124, 99, 0.08);
+}
+
+.flood-app[data-experience="professional"] .flood-topbar {
+  background: var(--color-surface);
+}
+
+.flood-app[data-experience="professional"] .map-stage {
+  background: var(--color-bg);
+}
+
+.flood-app[data-experience="professional"] .workspace-controls {
+  border-radius: 10px;
+}
+
+.flood-app[data-experience="professional"] .workspace-controls button {
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+.flood-app[data-experience="professional"] .results-panel {
+  border-radius: 12px;
+}
+
+/* ORGANISATION
+   Clearer emphasis on reporting, resilience and assessment. */
+.flood-app[data-experience="organisation"] {
+  --workspace-accent: #28745b;
+  --workspace-accent-soft: rgba(40, 116, 91, 0.08);
+}
+
+.flood-app[data-experience="organisation"] .assessment-title h1 {
+  font-size: 25px;
+  letter-spacing: -0.035em;
+}
+
+.flood-app[data-experience="organisation"] .state-fact-card,
+.flood-app[data-experience="organisation"] .results-panel {
+  border-radius: var(--workspace-radius);
+}
+
+.flood-app[data-experience="organisation"] .workspace-controls button {
+  border-radius: 8px;
+}
+
+.flood-app[data-experience="organisation"] .workspace-controls button.active {
+  box-shadow: none;
+}
+
+/* Shared interaction and accessibility refinements */
+.flood-app[data-experience] .workspace-controls button:focus-visible,
+.flood-app[data-experience] .top-actions button:focus-visible,
+.flood-app[data-experience] .control-group select:focus-visible {
+  outline: 2px solid var(--workspace-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 780px) {
+  .flood-app[data-experience] .flood-topbar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .flood-app[data-experience] .top-actions {
+    gap: 6px;
+  }
+
+  .flood-app[data-experience] .experience-context {
+    font-size: 11px;
+  }
+
+  .flood-app[data-experience] .workspace-controls {
+    scroll-padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flood-app[data-experience] *,
+  .flood-app[data-experience] *::before,
+  .flood-app[data-experience] *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Restore the original OpenStreetMap interaction controls */
+.flood-app[data-experience] .map-tools {
+  position: absolute;
+  z-index: 5;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  gap: 6px;
+}
+
+.flood-app[data-experience] .map-tools button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  color: var(--color-primary-text);
+  backdrop-filter: blur(8px);
+}
+
+.flood-app[data-experience] .map-tools button:hover {
+  color: var(--color-primary);
+}
+
+/* =========================================================
+   GEOMINDAI — RESTRAINED DASHBOARD VISUAL REFINEMENT
+   Presentation only. Existing application behaviour remains.
+   ========================================================= */
+
+/* Brand: let the actual brand asset remain the visual focus. */
+.flood-sidebar .geomind-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.flood-sidebar .geomind-brand-mark img {
+  object-fit: contain;
+}
+
+/* Sidebar: clearer separation without adding visual weight. */
+.flood-app .flood-sidebar {
+  gap: 20px;
+  border-right-color: var(--color-line);
+  box-shadow: none;
+}
+
+.flood-app .sidebar-header {
+  min-height: 40px;
+}
+
+.flood-app .sidebar-toggle {
+  border-radius: 8px;
+  background: var(--color-surface);
+  transition:
+    background-color .16s ease,
+    border-color .16s ease,
+    color .16s ease;
+}
+
+.flood-app .sidebar-toggle:hover {
+  background: var(--color-raised);
+  border-color: var(--color-line);
+  color: var(--color-primary);
+}
+
+/* Top bar: quiet, consistent controls. */
+.flood-app .flood-topbar {
+  border-bottom: 1px solid var(--color-line);
+  box-shadow: none;
+}
+
+.flood-app .top-actions {
+  gap: 8px;
+}
+
+.flood-app .workspace-dropdown > summary {
+  min-height: 35px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  transition:
+    background-color .16s ease,
+    border-color .16s ease;
+}
+
+.flood-app .workspace-dropdown > summary:hover,
+.flood-app .workspace-dropdown[open] > summary {
+  background: var(--color-raised);
+  border-color: var(--color-line);
+}
+
+.flood-app .workspace-dropdown-menu {
+  border-radius: 9px;
+  box-shadow: 0 8px 24px var(--color-shadow);
+}
+
+.flood-app .workspace-dropdown-menu button {
+  min-height: 36px;
+  border-radius: 6px;
+}
+
+/* Theme switch: retain its existing accessible interaction,
+   but use a quieter, theme-aware appearance. */
+.flood-app .theme-switch {
+  width: 60px;
+  height: 32px;
+  flex-basis: 60px;
+  border-radius: 999px;
+  border-color: var(--color-line);
+  box-shadow: none;
+}
+
+.flood-app .theme-switch-symbol {
+  height: 30px;
+  width: 25px;
+}
+
+.flood-app .theme-switch-moon {
+  left: 2px;
+}
+
+.flood-app .theme-switch-sun {
+  right: 2px;
+}
+
+.flood-app .theme-switch-thumb {
+  top: 2px;
+  left: 2px;
+  width: 26px;
+  height: 26px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .16);
+}
+
+.flood-app .theme-switch.is-light .theme-switch-thumb {
+  transform: translateX(28px);
+  background: var(--color-primary);
+}
+
+.flood-app .theme-switch.is-dark .theme-switch-thumb {
+  transform: translateX(0);
+  background: #e8edf5;
+}
+
+/* Analysis selector: neutral icons instead of identical green tiles. */
+.flood-app .workspace-controls {
+  gap: 4px;
+  padding: 4px;
+  border-color: var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgba(15, 31, 61, .045);
+}
+
+.flood-app .workspace-controls button {
+  min-height: 36px;
+  gap: 7px;
+  padding-inline: 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-secondary-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.flood-app .workspace-controls button > svg {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-muted);
+  stroke-width: 1.8;
+}
+
+.flood-app .workspace-controls button:hover {
+  border-color: var(--color-line);
+  background: var(--color-raised);
+  color: var(--color-primary-text);
+}
+
+.flood-app .workspace-controls button:hover > svg {
+  background: transparent;
+  color: var(--color-primary);
+}
+
+/* Selected tool: one clear accent, not a collection of bright icons. */
+.flood-app .workspace-controls button.active {
+  border-color: var(--workspace-accent, var(--color-primary));
+  background: var(--workspace-accent, var(--color-primary));
+  color: #fff;
+  box-shadow: none;
+}
+
+.flood-app .workspace-controls button.active > svg {
+  background: transparent;
+  color: #fff;
+}
+
+/* Keyboard access remains visible and consistent. */
+.flood-app .workspace-controls button:focus-visible,
+.flood-app .sidebar-toggle:focus-visible,
+.flood-app .workspace-dropdown > summary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Small screens: preserve horizontal scrolling without shrinking
+   labels or making the controls difficult to tap. */
+@media (max-width: 780px) {
+  .flood-app .workspace-controls {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .flood-app .workspace-controls button {
+    min-height: 36px;
+    padding-inline: 9px;
+    font-size: 10px;
+  }
+
+  .flood-app .workspace-controls button > svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flood-app .sidebar-toggle,
+  .flood-app .workspace-dropdown > summary,
+  .flood-app .workspace-controls button {
+    transition: none;
+  }
+}
+
+
+
+
+/* =========================================================
+   GeoMindAI — clean map / analysis workspace layout
+   Existing map, panels and controls remain functional.
+   ========================================================= */
+
+.flood-app .assessment-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 0;
+  padding-bottom: 88px;
+}
+
+.flood-app .map-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(420px, 66vh, 760px);
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.flood-app .map-caption {
+  z-index: 5;
+}
+
+.flood-app .analysis-workspace-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: 160px;
+  padding: 20px clamp(14px, 2.5vw, 30px) 28px;
+  background: var(--color-bg);
+  scroll-margin-top: 16px;
+}
+
+.flood-app .workspace-controls {
+  position: static;
+  z-index: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  width: 100%;
+  max-width: none;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  backdrop-filter: none;
+  order: 0;
+}
+
+.flood-app .workspace-controls button {
+  order: 0 !important;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-secondary-text);
+  font-size: 12px;
+  text-align: left;
+  white-space: normal;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.flood-app .workspace-controls button:hover {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+  color: var(--color-primary-text);
+}
+
+.flood-app .workspace-controls button.active {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+.flood-app .results-panel,
+.flood-app .weather-panel,
+.flood-app .community-resilience-panel,
+.flood-app .field-intelligence-panel,
+.flood-app .community-reports-panel {
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+  flex: 0 0 auto;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 5px 18px var(--color-shadow);
+  backdrop-filter: none;
+}
+
+.flood-app .results-panel {
+  overflow: visible;
+}
+
+.flood-app .results-list {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.flood-app .weather-panel {
+  overflow: hidden;
+}
+
+.flood-app .weather-panel-content {
+  max-height: none;
+  overflow: visible;
+}
+
+.flood-app .community-resilience-panel,
+.flood-app .community-reports-panel,
+.flood-app .field-intelligence-panel {
+  overflow: visible;
+}
+
+.flood-app .weather-recommendations {
+  position: relative !important;
+  inset: auto !important;
+  left: auto !important;
+  top: auto !important;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  transform: translate(0, 0);
+  overflow: visible;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 5px 18px var(--color-shadow);
+  backdrop-filter: none;
+}
+
+.flood-app .weather-recommendations-drag {
+  cursor: grab;
+}
+
+.flood-app .weather-recommendations-body {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.flood-app .geomind-bottom-nav {
+  position: fixed;
+  z-index: 80;
+  right: 0;
+  bottom: 0;
+  left: 300px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  min-height: 70px;
+  padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  box-shadow: 0 -5px 18px var(--color-shadow);
+  backdrop-filter: blur(16px);
+}
+
+.flood-app.sidebar-collapsed .geomind-bottom-nav {
+  left: 72px;
+}
+
+.flood-app .geomind-bottom-nav button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 2px;
+  border-radius: 8px;
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.flood-app .geomind-bottom-nav button svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+
+.flood-app .geomind-bottom-nav button:hover,
+.flood-app .geomind-bottom-nav button.is-active {
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  color: var(--color-primary);
+}
+
+.flood-app .geomind-preferences {
+  position: fixed;
+  z-index: 90;
+  right: 18px;
+  bottom: 82px;
+  width: min(340px, calc(100vw - 28px));
+  padding: 15px;
+  border: 1px solid var(--color-line);
+  border-radius: 13px;
+  background: var(--color-surface);
+  box-shadow: 0 14px 38px var(--color-shadow);
+}
+
+.flood-app .geomind-preferences > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: var(--color-primary-text);
+  font-size: 13px;
+}
+
+.flood-app .geomind-preferences > header button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--color-muted);
+}
+
+.flood-app .geomind-preferences > header button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.flood-app .geomind-preference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-secondary-text);
+  font-size: 11px;
+}
+
+.flood-app .geomind-preference-experience {
+  display: grid;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-secondary-text);
+  font-size: 11px;
+}
+
+.flood-app .geomind-preference-experience button {
+  padding: 8px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: var(--color-bg);
+  color: var(--color-secondary-text);
+  text-align: left;
+}
+
+.flood-app .geomind-preference-experience button.is-current {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+}
+
+@media (max-width: 780px) {
+  .flood-app .assessment-body {
+    padding-bottom: 82px;
+  }
+
+  .flood-app .map-stage {
+    min-height: 55vh;
+    min-height: clamp(360px, 55vh, 620px);
+  }
+
+  .flood-app .analysis-workspace-content {
+    gap: 12px;
+    padding: 15px 12px 22px;
+  }
+
+  .flood-app .workspace-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .flood-app .workspace-controls button {
+    min-height: 48px;
+    gap: 7px;
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .flood-app .geomind-bottom-nav,
+  .flood-app.sidebar-collapsed .geomind-bottom-nav {
+    right: 0;
+    left: 0;
+    min-height: 66px;
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  .flood-app .geomind-bottom-nav button {
+    font-size: 9px;
+  }
+
+  .flood-app .geomind-bottom-nav button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .flood-app .geomind-preferences {
+    right: 10px;
+    bottom: 76px;
+  }
+}
+
+@media (max-width: 380px) {
+  .flood-app .workspace-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .flood-app .geomind-bottom-nav button {
+    font-size: 8px;
+  }
+}
+
+
+
+/* GeoMind News: compact dashboard headline ticker */
+.geonews-shell {
+  width: min(100%, calc(100% - 32px));
+  margin: 8px auto 12px;
+}
+
+.geonews-ticker {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-primary-text);
+}
+
+.geonews-ticker-brand {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  padding: 0 14px;
+  border-right: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  color: var(--color-primary-text);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.geonews-ticker-brand svg {
+  width: 15px;
+  height: 15px;
+  color: var(--color-primary);
+}
+
+.geonews-ticker-viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.geonews-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: geomind-news-scroll 75s linear infinite;
+}
+
+.geonews-ticker-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.geonews-ticker-item {
+  display: inline-flex;
+  min-height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-right: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-primary-text);
+  font-size: 11px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+button.geonews-ticker-item {
+  cursor: pointer;
+}
+
+button.geonews-ticker-item:hover strong {
+  color: var(--color-primary);
+}
+
+.geonews-ticker-item > span {
+  color: var(--color-muted);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.geonews-ticker-item strong {
+  max-width: 420px;
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+}
+
+.geonews-ticker-open {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px;
+  color: var(--color-primary);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.geonews-ticker-open svg {
+  width: 13px;
+  height: 13px;
+}
+
+.geonews-ticker-empty {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.geonews-live-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #16a34a 14%, transparent);
+}
+
+@keyframes geomind-news-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.geonews-ticker:hover .geonews-ticker-track,
+.geonews-ticker:focus-within .geonews-ticker-track {
+  animation-play-state: paused;
+}
+
+.geonews-ticker button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -3px;
+}
+
+.flood-workspace {
+  grid-template-rows: 54px 46px minmax(0, 1fr);
+}
+
+@media (max-width: 800px) {
+  .flood-workspace {
+    grid-template-rows: 58px 42px minmax(0, 1fr);
+  }
+
+  .geonews-shell {
+    width: calc(100% - 20px);
+    margin: 5px auto 8px;
+  }
+
+  .geonews-ticker {
+    min-height: 40px;
+    gap: 4px;
+  }
+
+  .geonews-ticker-brand {
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .geonews-ticker-brand svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .geonews-ticker-item {
+    min-height: 38px;
+    gap: 5px;
+    padding: 0 10px;
+    font-size: 9px;
+  }
+
+  .geonews-ticker-item strong {
+    max-width: 200px;
+  }
+
+  .geonews-ticker-open {
+    gap: 3px;
+    padding: 0 6px;
+    font-size: 9px;
+  }
+
+  .geonews-ticker-open svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .top-actions > :first-child {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geonews-ticker-track {
+    animation: none;
+  }
+}
+/* GeoMindAI Community Intelligence Menu */
+
+/* GeoMindAI Community Intelligence Menu */
+.flood-app .community-module-menu {
+  width: 100%;
+  padding: 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px var(--color-shadow);
+}
+
+.flood-app .community-module-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+
+.flood-app .community-module-menu-heading h2 {
+  margin: 4px 0 0;
+  color: var(--color-primary-text);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.flood-app .community-menu-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  color: var(--color-muted);
+}
+
+.flood-app .community-menu-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.flood-app .community-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 9px;
+}
+
+.flood-app .community-module-grid button {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border: 1px solid var(--color-line);
+  border-radius: 9px;
+  background: var(--color-bg);
+  color: var(--color-secondary-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.flood-app .community-module-grid button > svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: var(--color-muted);
+  stroke-width: 1.8;
+}
+
+.flood-app .community-module-grid button:hover,
+.flood-app .community-module-grid button.active {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+.flood-app .community-module-grid button.active > svg,
+.flood-app .community-module-grid button:hover > svg {
+  color: var(--color-primary);
+}
+
+@media (max-width: 600px) {
+  .flood-app .community-module-menu {
+    padding: 13px;
+  }
+
+  .flood-app .community-module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .flood-app .community-module-grid button {
+    min-height: 48px;
+    gap: 8px;
+    padding: 9px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 360px) {
+  .flood-app .community-module-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* GeoMindAI Cartographic Design System v1 */
+
+/* GeoMindAI Cartographic Design System v1
+   Map-inspired controls, terrain details and accessible interaction states. */
+
+.flood-app {
+  --geo-forest: #29483b;
+  --geo-forest-soft: #3e6551;
+  --geo-olive: #778568;
+  --geo-sand: #c5b58f;
+  --geo-paper: #eeede4;
+  --geo-contour: color-mix(in srgb, var(--color-primary) 13%, transparent);
+}
+
+.flood-app .geomind-cartographic-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Intelligence modules: compact GIS layer controls. */
+.flood-app #analysis-workspace .workspace-controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.flood-app #analysis-workspace .workspace-controls button {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 15% 125%, var(--geo-contour) 0 1px, transparent 1.5px 9px),
+    var(--color-surface);
+  color: var(--color-secondary-text);
+  font-size: 11px;
+  font-weight: 620;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 1px 2px rgba(25, 39, 29, .035);
+  transition: border-color 160ms ease, background-color 160ms ease,
+    color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.flood-app #analysis-workspace .workspace-controls button::after {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  content: "";
+}
+
+.flood-app .geo-module-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-line) 80%, var(--geo-olive));
+  border-radius: 7px;
+  background:
+    repeating-radial-gradient(
+      ellipse at 50% 115%,
+      transparent 0 5px,
+      color-mix(in srgb, var(--color-primary) 12%, transparent) 5.7px 6.3px,
+      transparent 7px 11px
+    ),
+    color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+  color: var(--geo-forest-soft);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.flood-app .geo-module-icon .geomind-cartographic-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.flood-app #analysis-workspace .workspace-controls button:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-line));
+  background-color: var(--color-raised);
+  color: var(--color-primary-text);
+  box-shadow: 0 4px 12px rgba(25, 39, 29, .07);
+}
+
+.flood-app #analysis-workspace .workspace-controls button:hover .geo-module-icon {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.flood-app #analysis-workspace .workspace-controls button.active {
+  border-color: var(--color-primary);
+  background:
+    radial-gradient(ellipse at 15% 125%, color-mix(in srgb, var(--color-primary) 17%, transparent) 0 1px, transparent 1.5px 9px),
+    color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+  color: var(--color-primary-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+
+.flood-app #analysis-workspace .workspace-controls button.active::after {
+  background: var(--color-primary);
+}
+
+.flood-app #analysis-workspace .workspace-controls button.active .geo-module-icon {
+  border-color: color-mix(in srgb, var(--color-primary) 48%, var(--color-line));
+  background: color-mix(in srgb, var(--color-primary) 13%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+/* Community menu uses the same visual grammar, with only its two services. */
+.flood-app .community-module-menu {
+  border-color: var(--color-line);
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--geo-contour), transparent 48%),
+    var(--color-surface);
+  box-shadow: 0 8px 24px var(--color-shadow);
+}
+
+.flood-app .community-module-grid button {
+  min-height: 64px;
+  border-radius: 8px;
+  background: var(--color-bg);
+}
+
+.flood-app .community-module-grid button .geo-module-icon {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+
+.flood-app .community-module-grid button.active {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
+  color: var(--color-primary-text);
+}
+
+/* Theme switch: a small day/night map instrument, not a generic pill. */
+.flood-app .theme-switch {
+  position: relative;
+  width: 76px;
+  height: 36px;
+  flex-basis: 76px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background:
+    repeating-radial-gradient(
+      ellipse at 50% 130%,
+      transparent 0 5px,
+      color-mix(in srgb, currentColor 12%, transparent) 5.5px 6px,
+      transparent 6.5px 11px
+    ),
+    var(--color-raised);
+  box-shadow: none;
+}
+
+.flood-app .theme-switch-symbol {
+  z-index: 2;
+  width: 32px;
+  height: 28px;
+}
+
+.flood-app .theme-switch-moon {
+  left: 3px;
+  color: var(--color-secondary-text);
+}
+
+.flood-app .theme-switch-sun {
+  right: 3px;
+  color: var(--color-secondary-text);
+}
+
+.flood-app .theme-switch-thumb {
+  z-index: 1;
+  top: 3px;
+  left: 3px;
+  width: 32px;
+  height: 28px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 65%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-primary) 15%, var(--color-surface));
+  box-shadow: none;
+}
+
+.flood-app .theme-switch-thumb::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-primary);
+  transform: translate(-50%, -50%) rotate(45deg);
+  content: "";
+}
+
+.flood-app .theme-switch.is-light .theme-switch-thumb {
+  transform: translateX(36px);
+  background: color-mix(in srgb, var(--color-primary) 15%, var(--color-surface));
+}
+
+.flood-app .theme-switch.is-dark .theme-switch-thumb {
+  transform: translateX(0);
+  background: color-mix(in srgb, var(--color-primary) 15%, var(--color-surface));
+}
+
+/* Sidebar selectors, target checkboxes and analysis radius. */
+.flood-app .flood-sidebar .control-group select {
+  min-height: 42px;
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background-color: var(--color-surface);
+  color: var(--color-primary-text);
+  box-shadow: inset 0 1px 2px rgba(20, 35, 25, .035);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.flood-app .flood-sidebar .control-group select:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-line));
+}
+
+.flood-app .flood-sidebar .control-group select:focus-visible {
+  border-color: var(--color-primary);
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.flood-app .flood-sidebar input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--geo-forest-soft);
+  cursor: pointer;
+}
+
+.flood-app .flood-sidebar input[type="range"] {
+  height: 5px;
+  accent-color: var(--geo-forest-soft);
+  cursor: pointer;
+}
+
+.flood-app .flood-sidebar .target-dropdown > summary {
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: var(--color-surface);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.flood-app .flood-sidebar .target-dropdown[open] > summary {
+  border-color: var(--color-primary);
+  border-radius: 7px 7px 0 0;
+  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+}
+
+/* Bottom navigation: fine cartographic linework and a quiet active marker. */
+.flood-app .geomind-bottom-nav {
+  border-top-color: var(--color-line);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 13px,
+      color-mix(in srgb, var(--color-primary) 2%, transparent) 13px 14px
+    ),
+    color-mix(in srgb, var(--color-surface) 97%, transparent);
+  box-shadow: 0 -4px 18px var(--color-shadow);
+}
+
+.flood-app .geomind-bottom-nav button {
+  position: relative;
+  border-radius: 7px;
+}
+
+.flood-app .geomind-bottom-nav button .geomind-cartographic-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.flood-app .geomind-bottom-nav button.is-active {
+  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+  color: var(--color-primary);
+}
+
+.flood-app .geomind-bottom-nav button.is-active::after {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 22px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--color-primary);
+  transform: translateX(-50%);
+  content: "";
+}
+
+.flood-app button:focus-visible,
+.flood-app select:focus-visible,
+.flood-app input:focus-visible {
+  outline-color: var(--color-primary);
+}
+
+@media (max-width: 1100px) {
+  .flood-app #analysis-workspace .workspace-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .flood-app #analysis-workspace .workspace-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .flood-app #analysis-workspace .workspace-controls button {
+    min-height: 62px;
+    gap: 8px;
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .flood-app .geo-module-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .flood-app .geomind-bottom-nav button span {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flood-app #analysis-workspace .workspace-controls button,
+  .flood-app .geo-module-icon,
+  .flood-app .theme-switch,
+  .flood-app .theme-switch-thumb {
+    transition: none !important;
+  }
+}
+
+
+
+
+/* GeoMindAI Professional Cartographic Refinement v2
+   Refined colour, quieter surfaces and reduced visual noise.
+   Presentation only: preserve application behaviour.
+*/
+
+.flood-app {
+  --geo-flood: #3986b5;
+  --geo-health: #c96d76;
+  --geo-weather: #c58b36;
+  --geo-pollution: #548f91;
+  --geo-farmer: #638d55;
+  --geo-resilience: #47866d;
+  --geo-reports: #8a78aa;
+  --geo-navigation: #527b72;
+}
+
+/* -----------------------------------------
+   1. DISTINCT COLOUR IDENTITIES FOR MODULES
+   ----------------------------------------- */
+
+.flood-app .geo-module-icon {
+  border: 0 !important;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--module-accent, var(--geo-navigation)) 12%, var(--color-surface)) !important;
+  color: var(--module-accent, var(--geo-navigation)) !important;
+  box-shadow: none;
+}
+
+.flood-app .geomind-cartographic-icon {
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.flood-app .geo-module-icon:has(.geomind-cartographic-icon--flood) {
+  --module-accent: var(--geo-flood);
+}
+
+.flood-app .geo-module-icon:has(.geomind-cartographic-icon--healthcare) {
+  --module-accent: var(--geo-health);
+}
+
+.flood-app .geo-module-icon:has(.geomind-cartographic-icon--weather) {
+  --module-accent: var(--geo-weather);
+}
+
+.flood-app .geo-module-icon:has(.geomind-cartographic-icon--pollution) {
+  --module-accent: var(--geo-pollution);
+}
+
+.flood-app .geo-module-icon:has(.geomind-cartographic-icon--farmer) {
+  --module-accent: var(--geo-farmer);
+}
+
+.flood-app .geo-module-icon:has(.geomind-cartographic-icon--resilience) {
+  --module-accent: var(--geo-resilience);
+}
+
+.flood-app .geo-module-icon:has(.geomind-cartographic-icon--reports) {
+  --module-accent: var(--geo-reports);
+}
+
+/* -----------------------------------------
+   2. MODULE SELECTORS: CLEANER, LESS BOXED
+   ----------------------------------------- */
+
+.flood-app #analysis-workspace .workspace-controls {
+  gap: 10px;
+}
+
+.flood-app #analysis-workspace .workspace-controls button {
+  min-height: 68px;
+  padding: 10px 12px;
+  border: 0 !important;
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 9px rgba(25, 39, 29, .045);
+  color: var(--color-secondary-text);
+}
+
+.flood-app #analysis-workspace .workspace-controls button::after {
+  right: 14px;
+  left: 14px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+}
+
+.flood-app #analysis-workspace .workspace-controls button:hover {
+  transform: translateY(-2px);
+  border: 0 !important;
+  background: var(--color-raised);
+  box-shadow: 0 5px 15px rgba(25, 39, 29, .085);
+}
+
+.flood-app #analysis-workspace .workspace-controls button.active {
+  border: 0 !important;
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary-text);
+}
+
+.flood-app #analysis-workspace .workspace-controls button.active::after {
+  background: var(--color-primary);
+}
+
+/* Keep module icon colours visible even when selected. */
+.flood-app #analysis-workspace .workspace-controls button .geo-module-icon {
+  flex: 0 0 39px;
+  width: 39px;
+  height: 39px;
+}
+
+.flood-app #analysis-workspace .workspace-controls button.active .geo-module-icon {
+  background: color-mix(in srgb, var(--module-accent, var(--color-primary)) 16%, var(--color-surface)) !important;
+  color: var(--module-accent, var(--color-primary)) !important;
+}
+
+/* -----------------------------------------
+   3. COMMUNITY SERVICES
+   ----------------------------------------- */
+
+.flood-app .community-module-menu {
+  border: 0 !important;
+  border-radius: 15px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgba(20, 35, 25, .09);
+}
+
+.flood-app .community-module-grid {
+  gap: 10px;
+}
+
+.flood-app .community-module-grid button {
+  min-height: 62px;
+  border: 0 !important;
+  border-radius: 11px;
+  background: var(--color-bg);
+  box-shadow: 0 2px 8px rgba(20, 35, 25, .04);
+}
+
+.flood-app .community-module-grid button:hover,
+.flood-app .community-module-grid button.active {
+  border: 0 !important;
+  background: var(--color-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+/* -----------------------------------------
+   4. DAY / NIGHT THEME INSTRUMENT
+   ----------------------------------------- */
+
+.flood-app .theme-switch {
+  width: 76px;
+  height: 38px;
+  flex-basis: 76px;
+  padding: 3px;
+  border: 0 !important;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(60, 80, 65, .12);
+  transition: background-color 180ms ease;
+}
+
+.flood-app .theme-switch.is-light {
+  background: #e8e2cc !important;
+}
+
+.flood-app .theme-switch.is-dark {
+  background: #23384a !important;
+}
+
+.flood-app .theme-switch-symbol {
+  top: 2px;
+  width: 32px;
+  height: 32px;
+}
+
+.flood-app .theme-switch-moon {
+  left: 3px;
+  color: #d6e4ef !important;
+}
+
+.flood-app .theme-switch-sun {
+  right: 3px;
+  color: #a87927 !important;
+}
+
+.flood-app .theme-switch-thumb {
+  top: 4px;
+  left: 4px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(20, 30, 25, .20);
+}
+
+.flood-app .theme-switch.is-light .theme-switch-thumb {
+  transform: translateX(38px);
+  background: #fff9e9 !important;
+}
+
+.flood-app .theme-switch.is-dark .theme-switch-thumb {
+  transform: translateX(0);
+  background: #e4edf5 !important;
+}
+
+.flood-app .theme-switch-thumb::after {
+  display: none;
+}
+
+.flood-app .theme-switch.is-light .theme-switch-sun {
+  color: #a87927 !important;
+}
+
+.flood-app .theme-switch.is-dark .theme-switch-moon {
+  color: #23384a !important;
+}
+
+/* -----------------------------------------
+   5. SIDEBAR CONTROLS
+   ----------------------------------------- */
+
+.flood-app .flood-sidebar .control-group select,
+.flood-app .flood-sidebar .target-dropdown > summary {
+  min-height: 42px;
+  border: 0 !important;
+  border-radius: 10px;
+  background-color: var(--color-raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-line) 42%, transparent);
+}
+
+.flood-app .flood-sidebar .control-group select:hover,
+.flood-app .flood-sidebar .target-dropdown > summary:hover {
+  background-color: var(--color-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 38%, transparent);
+}
+
+.flood-app .flood-sidebar .target-dropdown[open] > summary {
+  border-radius: 10px 10px 0 0;
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+
+.flood-app .flood-sidebar input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--geo-resilience);
+}
+
+.flood-app .flood-sidebar input[type="range"] {
+  accent-color: var(--geo-resilience);
+}
+
+/* -----------------------------------------
+   6. REMOVE UNNECESSARY DASHBOARD DIVIDERS
+   ----------------------------------------- */
+
+.flood-app .flood-sidebar {
+  border-right: 0 !important;
+  box-shadow: 4px 0 18px rgba(20, 35, 25, .025);
+}
+
+.flood-app .flood-topbar {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+.flood-app .analysis-workspace-content {
+  gap: 18px;
+}
+
+.flood-app .results-panel,
+.flood-app .weather-panel,
+.flood-app .community-resilience-panel,
+.flood-app .field-intelligence-panel,
+.flood-app .community-reports-panel,
+.flood-app .weather-recommendations {
+  border: 0 !important;
+  border-radius: 15px;
+  box-shadow: 0 5px 22px rgba(20, 35, 25, .065);
+}
+
+.flood-app .state-fact-card {
+  border: 0 !important;
+  box-shadow: 0 3px 14px rgba(20, 35, 25, .045);
+}
+
+.flood-app .experience-context {
+  border-left: 3px solid var(--workspace-accent);
+}
+
+/* Internal separators should be subtle, not dominant. */
+.flood-app .geomind-preference-row {
+  border-top-color: color-mix(in srgb, var(--color-line) 45%, transparent);
+}
+
+/* -----------------------------------------
+   7. COLOURED BOTTOM NAVIGATION ICONS
+   ----------------------------------------- */
+
+.flood-app .geomind-bottom-nav {
+  border-top: 0 !important;
+  box-shadow: 0 -5px 20px rgba(20, 35, 25, .065);
+}
+
+.flood-app .geomind-bottom-nav button {
+  border-radius: 11px;
+}
+
+.flood-app .geomind-bottom-nav button svg {
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+.flood-app .geomind-bottom-nav button:hover svg {
+  transform: translateY(-1px);
+}
+
+.flood-app .geomind-bottom-nav button svg.geomind-cartographic-icon--home {
+  color: #648c6a;
+}
+
+.flood-app .geomind-bottom-nav button svg.geomind-cartographic-icon--map {
+  color: #5286a7;
+}
+
+.flood-app .geomind-bottom-nav button svg.geomind-cartographic-icon--chat {
+  color: #8a78aa;
+}
+
+.flood-app .geomind-bottom-nav button svg.geomind-cartographic-icon--community {
+  color: #4c9277;
+}
+
+.flood-app .geomind-bottom-nav button svg.geomind-cartographic-icon--profile {
+  color: #bd8c49;
+}
+
+/* Active navigation remains clear without a heavy filled box. */
+.flood-app .geomind-bottom-nav button.is-active {
+  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+}
+
+/* -----------------------------------------
+   8. DARK THEME SURFACE REFINEMENT
+   ----------------------------------------- */
+
+.flood-app.dark,
+.flood-app[data-theme="dark"] {
+  --geo-flood: #72b8df;
+  --geo-health: #e28d96;
+  --geo-weather: #e5b45e;
+  --geo-pollution: #83c0bc;
+  --geo-farmer: #94bd7e;
+  --geo-resilience: #80c4a3;
+  --geo-reports: #b2a0d2;
+}
+
+.flood-app.dark .results-panel,
+.flood-app.dark .weather-panel,
+.flood-app.dark .community-resilience-panel,
+.flood-app.dark .field-intelligence-panel,
+.flood-app.dark .community-reports-panel,
+.flood-app.dark .weather-recommendations,
+.flood-app[data-theme="dark"] .results-panel,
+.flood-app[data-theme="dark"] .weather-panel,
+.flood-app[data-theme="dark"] .community-resilience-panel,
+.flood-app[data-theme="dark"] .field-intelligence-panel,
+.flood-app[data-theme="dark"] .community-reports-panel,
+.flood-app[data-theme="dark"] .weather-recommendations {
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .16);
+}
+
+/* -----------------------------------------
+   9. RESPONSIVE AND ACCESSIBLE INTERACTION
+   ----------------------------------------- */
+
+.flood-app #analysis-workspace .workspace-controls button:focus-visible,
+.flood-app .community-module-grid button:focus-visible,
+.flood-app .theme-switch:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  .flood-app #analysis-workspace .workspace-controls {
+    gap: 8px;
+  }
+
+  .flood-app #analysis-workspace .workspace-controls button {
+    min-height: 62px;
+    padding: 8px;
+  }
+
+  .flood-app .geo-module-icon {
+    border-radius: 9px;
+  }
+
+  .flood-app .results-panel,
+  .flood-app .weather-panel,
+  .flood-app .community-resilience-panel,
+  .flood-app .field-intelligence-panel,
+  .flood-app .community-reports-panel,
+  .flood-app .weather-recommendations {
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flood-app .theme-switch,
+  .flood-app .theme-switch-thumb,
+  .flood-app .geomind-bottom-nav button svg,
+  .flood-app #analysis-workspace .workspace-controls button {
+    transition: none !important;
   }
 }

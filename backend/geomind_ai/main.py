@@ -16,6 +16,13 @@ except ImportError:
 
 app.include_router(intelligence_router)
 
+try:
+    from .reports import router as reports_router
+except ImportError:
+    from reports import router as reports_router
+
+app.include_router(reports_router)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -27,7 +34,7 @@ app.add_middleware(
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-Review-Token"],
 )
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")

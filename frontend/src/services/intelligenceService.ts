@@ -79,3 +79,40 @@ export async function createUnifiedAssessment(
 
   return response.json() as Promise<UnifiedAssessmentResponse>
 }
+
+
+export interface PopulationEstimate {
+  status: 'available'
+  total_population: number
+  area_km2: number | null
+  population_density: number | null
+  data_year: number | null
+  data_source: string
+  retrieved_at: string
+}
+
+export async function fetchPopulationEstimate(
+  latitude: number,
+  longitude: number,
+  radiusKm: number,
+): Promise<PopulationEstimate> {
+  const response = await fetch(`${API_BASE_URL}/intelligence/population`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      latitude,
+      longitude,
+      radius_km: radiusKm,
+    }),
+    signal: AbortSignal.timeout(30000),
+  })
+
+  if (!response.ok) {
+    throw new Error(`Population estimate unavailable (${response.status}).`)
+  }
+
+  return response.json() as Promise<PopulationEstimate>
+}

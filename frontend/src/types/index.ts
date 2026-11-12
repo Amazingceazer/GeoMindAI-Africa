@@ -1,4 +1,4 @@
-export type Page = 'landing' | 'dashboard'
+export type Page = 'landing' | 'experience' | 'dashboard'
 export type Risk = 'critical' | 'high' | 'medium' | 'low'
 export interface RiskLocation { lat: number; lng: number; label: string; risk: Risk }
 export interface FloodSite {
@@ -14,3 +14,5 @@ export interface FloodSite {
   details?: Record<string, string>
 }
 export interface ChatMessage { id: number; sender: 'user' | 'bot'; text?: string; source?: string; typing?: boolean }
+
+export type WorkspaceExperience = 'community' | 'professional' | 'organisation'

@@ -1,4 +1,5 @@
 import { apiFetch } from './api'
+import { fetchPopulationEstimate } from './intelligenceService'
 export type WeatherRiskLevel = 'minimal' | 'low' | 'moderate' | 'high' | 'severe' | 'extreme'
 export type WeatherTargetKey =
   | 'worship'
@@ -51,7 +52,6 @@ export interface WeatherFacility {
   source: string
   risk_score: number
   risk_level: WeatherRiskLevel
-  vulnerable_people_estimate: number
   vulnerable_groups: WeatherVulnerableGroup[]
 }
 
@@ -91,7 +91,15 @@ export interface WeatherAnalysis {
   facility_data_status: 'available' | 'unavailable'
   facility_count: number
   exposed_facility_count: number
-  exposed_people_estimate: number
+  population: {
+    status: 'available' | 'unavailable'
+    total_population: number | null
+    area_km2: number | null
+    population_density: number | null
+    data_year: number | null
+    data_source: string | null
+    retrieved_at: string | null
+  }
   exposed_groups: WeatherVulnerableGroup[]
   recommendations: WeatherRecommendation[]
   confidence: 'low' | 'medium' | 'high'
@@ -116,19 +124,6 @@ const facilityVulnerability: Record<string, { heat: number; rain: number; cold: 
   construction: { heat: 0.8, rain: 1, cold: 0.8 },
   sports_facility: { heat: 0.7, rain: 0.5, cold: 0.4 },
   other: { heat: 0.5, rain: 0.5, cold: 0.5 },
-}
-const estimatedFacilityPopulation: Record<string, number> = {
-  hospital: 500,
-  nursing_home: 75,
-  school: 400,
-  kindergarten: 80,
-  playground: 50,
-  sports_facility: 100,
-  construction: 50,
-  market: 200,
-  transport: 150,
-  clinic: 30,
-  other: 50,
 }
 const vulnerableGroupsByFacility: Record<string, WeatherVulnerableGroup[]> = {
   hospital: ['patients'],
@@ -187,13 +182,18 @@ export async function analyzeWeatherVulnerability(
   radiusKm: number,
   targets: WeatherTargetKey[] = ['hospital', 'health', 'school', 'market'],
 ): Promise<WeatherAnalysis> {
-  const [weatherData, facilitiesResult] = await Promise.all([
+  const [weatherData, facilitiesResult, populationResult] = await Promise.all([
     fetchWeather(latitude, longitude),
     fetchFacilities(latitude, longitude, radiusKm, targets)
       .then(data => ({ data }))
       .catch(error => ({ error })),
+    fetchPopulationEstimate(latitude, longitude, radiusKm)
+      .then(data => ({ data }))
+      .catch(error => ({ error })),
   ])
   const osmUnavailable = 'error' in facilitiesResult
+  const populationUnavailable = 'error' in populationResult
+  const populationData = populationUnavailable ? null : populationResult.data
   const osmData = osmUnavailable ? { elements: [] as OSMElement[] } : facilitiesResult.data
   const weather = buildWeather(weatherData)
   const facilities = assessFacilities(
@@ -217,14 +217,23 @@ export async function analyzeWeatherVulnerability(
     facility_data_status: osmUnavailable ? 'unavailable' : 'available',
     facility_count: facilityCount,
     exposed_facility_count: exposed,
-    exposed_people_estimate: exposedFacilities.reduce(
-      (total, facility) => total + facility.vulnerable_people_estimate,
-      0,
-    ),
+    population: {
+      status: populationData ? 'available' : 'unavailable',
+      total_population: populationData?.total_population ?? null,
+      area_km2: populationData?.area_km2 ?? null,
+      population_density: populationData?.population_density ?? null,
+      data_year: populationData?.data_year ?? null,
+      data_source: populationData?.data_source ?? null,
+      retrieved_at: populationData?.retrieved_at ?? null,
+    },
     exposed_groups: exposedGroups,
     recommendations: generateRecommendations(weather, facilities),
     confidence: osmUnavailable || facilityCount === 0 ? 'low' : 'medium',
-    data_sources: osmUnavailable ? ['Open-Meteo'] : ['Open-Meteo', 'OpenStreetMap'],
+    data_sources: [
+      'Open-Meteo',
+      ...(osmUnavailable ? [] : ['OpenStreetMap']),
+      ...(populationData ? ['WorldPop Global2 R2025A'] : []),
+    ],
     methodology:
       'Weather risk bands and facility vulnerability multipliers are adapted from Module 6. They are screening estimates, not official Nigerian warning thresholds. Confidence describes screening evidence quality, not forecast probability or facility-data completeness.',
     limitations: [
@@ -233,6 +242,9 @@ export async function analyzeWeatherVulnerability(
       'Facility vulnerability scores are model estimates, not verified impact or operational status.',
       'Rainfall exposure is not a flood map or a confirmed flood event.',
       'Straight-line distance is used; road travel distance and travel time are not available.',
+      ...(populationUnavailable
+        ? ['WorldPop population estimate could not be retrieved. Population is unavailable, not zero.']
+        : ['WorldPop population is a modelled estimate for the full screening area, not a count of people confirmed exposed to the weather hazard. A hazard-footprint overlay is not available.']),
       ...(osmUnavailable
         ? ['OpenStreetMap facility retrieval failed. Weather results are shown without facility analysis; facility exposure is unavailable.']
         : facilityCount === 0
@@ -591,7 +603,6 @@ function assessFacilities(
         source: 'OpenStreetMap',
         risk_score: score,
         risk_level: riskLevels[Math.min(5, Math.max(0, [0.15, 0.3, 0.45, 0.6, 0.8].filter(value => score >= value).length))],
-        vulnerable_people_estimate: estimatedFacilityPopulation[type] ?? estimatedFacilityPopulation.other,
         vulnerable_groups: groups,
       }]
     })

@@ -7,6 +7,12 @@ import type { UnifiedAssessmentResponse } from './intelligenceService'
 const stateNames = ['Abuja', 'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara', 'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau', 'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara']
 
 export type AnalysisMode = 'flood' | 'healthcare' | 'weather' | 'pollution'
+
+export interface AdditionalAnalysisModules {
+  agriculture?: boolean
+  communityReports?: boolean
+  communityPreparedness?: boolean
+}
 type AssistantResponse = {
   text: string
   source: string
@@ -28,6 +34,7 @@ export interface GeoMindContext {
   mapDataSource?: 'OSM' | 'sample'
   unifiedAssessment?: UnifiedAssessmentResponse
   unifiedAssessmentError?: string
+  assessmentModules?: string[]
 }
 
 function parseSpatialIntent(query: string) {
@@ -45,6 +52,9 @@ function parseSpatialIntent(query: string) {
   const isHealthcareQuery = /(healthcare|health center|health centre|hospital|clinic|pharmacy|health access|accessibility|asibiti|kiwon lafiya|cibiyar lafiya|ile iwosan|itoju ilera|ilera|egbogi|dokita)/.test(normalized)
   const isWeatherQuery = /(weather|temperature|heatwave|heat|rainfall|heavy rain|wind|uv index|weather vulnerability|yanayi|zafi|ruwan sama|iska|oju ojo|ojo|heat risk)/.test(normalized)
   const isPollutionQuery = /(pollution|air quality|air pollution|pm2.?5|pm10|noise pollution|noise level|decibel|soil contamination|land contamination|soil pollution|marine pollution|sea pollution|ocean pollution|water pollution|oil spill|airborne particles|aqi|gurbace|hayaniya|idoti)/.test(normalized)
+  const includeAgriculture = /(agricultur|farmer|farmers|\bfarm\b|\bcrop\b|\bcrops\b|planting|harvest|farm produce|sell produce|crop market|soil test|soil quality|farm field)/.test(normalized)
+  const includeCommunityReports = /(community[\s-]+(?:reports?|problems?|issues?|incidents?|concerns?)|(?:community|local)\s+(?:reported|submitted)\s+(?:problems?|issues?|incidents?)|(?:problems?|issues?|incidents?|concerns?)\s+(?:reported|submitted)\s+by\s+(?:local\s+)?(?:residents|the community)|reported incidents?|reports? from residents|resident reports?|local incident reports?|verified local reports?|environmental problems?\s+(?:reported|nearby|around))/.test(normalized)
+  const includeCommunityPreparedness = /(preparedness|prepared|resilien|readiness|emergency plan|evacuat|disaster plan)/.test(normalized)
   let pollutionCategory: PollutionCategory | undefined
   if (/(noise pollution|noise level|decibel|hayaniya)/.test(normalized)) pollutionCategory = 'noise'
   else if (/(soil contamination|land contamination|soil pollution|heavy metal|gurbace)/.test(normalized)) pollutionCategory = 'land'
@@ -55,7 +65,15 @@ function parseSpatialIntent(query: string) {
   if (isHealthcareQuery) analyses.push('healthcare')
   if (isWeatherQuery) analyses.push('weather')
   if (isPollutionQuery) analyses.push('pollution')
-  return { location, radiusKm, analyses, pollutionCategory }
+  return {
+    location,
+    radiusKm,
+    analyses,
+    pollutionCategory,
+    includeAgriculture,
+    includeCommunityReports,
+    includeCommunityPreparedness,
+  }
 }
 
 export function getAnalysisIntent(query: string) {
@@ -65,6 +83,9 @@ export function getAnalysisIntent(query: string) {
     location: intent.location,
     radius: intent.radiusKm,
     pollutionCategory: intent.pollutionCategory,
+    includeAgriculture: intent.includeAgriculture,
+    includeCommunityReports: intent.includeCommunityReports,
+    includeCommunityPreparedness: intent.includeCommunityPreparedness,
   }
 }
 
@@ -184,6 +205,7 @@ function detectResponseLanguage(query: string, selectedLanguage: Language): Lang
 function summarizeUnifiedAssessment(
   assessment: UnifiedAssessmentResponse,
   language: Language,
+  requestedModules?: string[],
 ) {
   const moduleLabels: Record<string, string> = {
     flood: 'Flood hazard evidence',
@@ -191,6 +213,8 @@ function summarizeUnifiedAssessment(
     healthcare: 'Healthcare context',
     pollution: 'Pollution intelligence',
     community: 'Community preparedness',
+    agriculture: 'Farm and agricultural context',
+    community_reports: 'Moderator-reviewed community reports',
   }
 
   const lines = [
@@ -201,7 +225,17 @@ function summarizeUnifiedAssessment(
     '',
   ]
 
-  for (const name of ['flood', 'weather', 'healthcare', 'pollution', 'community']) {
+  const modulesToDisplay = requestedModules ?? [
+    'flood',
+    'weather',
+    'healthcare',
+    'pollution',
+    'community',
+    'agriculture',
+    'community_reports',
+  ]
+
+  for (const name of modulesToDisplay) {
     const evidence = assessment.modules[name]
     if (!evidence) continue
 
@@ -252,8 +286,20 @@ export async function askGeoMind(
   let text: string
   let source: string
 
-  if (context.unifiedAssessment && intent.analyses.length > 0) {
-    text = summarizeUnifiedAssessment(context.unifiedAssessment, language)
+  if (
+    context.unifiedAssessment &&
+    (
+      intent.analyses.length > 0 ||
+      intent.includeAgriculture ||
+      intent.includeCommunityReports ||
+      intent.includeCommunityPreparedness
+    )
+  ) {
+    text = summarizeUnifiedAssessment(
+      context.unifiedAssessment,
+      language,
+      context.assessmentModules,
+    )
     source = 'GeoMindAI unified evidence assessment'
   } else if (intent.analyses.includes('pollution')) {
     const category = intent.pollutionCategory ?? context.pollutionCategory ?? 'air'

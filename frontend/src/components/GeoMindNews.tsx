@@ -208,23 +208,69 @@ export function GeoMindNews({
 
   return (
     <div className="geonews-shell" id="geo-news" ref={rootRef}>
-      <button
-        type="button"
-        className="geonews-preview"
-        aria-expanded={open}
-        aria-controls="geonews-panel"
-        onClick={onOpen}
-      >
-        <span className="geonews-preview-icon"><Newspaper aria-hidden="true" /></span>
-        <span className="geonews-preview-copy">
-          <strong>{t('title')}</strong>
-          <span>{stories.find(story => story.region === 'nigeria')?.title || t('subtitle')}</span>
-        </span>
-        <span className="geonews-preview-state">
+      <div className="geonews-ticker" aria-label={t('title')}>
+        <button
+          type="button"
+          className="geonews-ticker-brand"
+          onClick={onOpen}
+          aria-expanded={open}
+          aria-controls="geonews-panel"
+        >
+          <Newspaper aria-hidden="true" />
+          <span>{t('title')}</span>
           <span className="geonews-live-dot" />
-          {loading ? <Loader2 className="animate-spin" aria-label={t('loading')} /> : <ExternalLink aria-hidden="true" />}
-        </span>
-      </button>
+        </button>
+
+        <div className="geonews-ticker-viewport">
+          {stories.length > 0 ? (
+            <div className="geonews-ticker-track">
+              {[0, 1].map(copy => (
+                <div
+                  className="geonews-ticker-group"
+                  key={copy}
+                  aria-hidden={copy === 1}
+                >
+                  {stories.slice(0, 8).map(story => (
+                    copy === 0 ? (
+                      <button
+                        type="button"
+                        className="geonews-ticker-item"
+                        key={story.id}
+                        onClick={onOpen}
+                        title={story.title}
+                      >
+                        <span>{story.source}</span>
+                        <strong>{story.title}</strong>
+                      </button>
+                    ) : (
+                      <span className="geonews-ticker-item" key={story.id}>
+                        <span>{story.source}</span>
+                        <strong>{story.title}</strong>
+                      </span>
+                    )
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <span className="geonews-ticker-empty">
+              {loading ? t('loading') : t('subtitle')}
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="geonews-ticker-open"
+          onClick={onOpen}
+          aria-expanded={open}
+          aria-controls="geonews-panel"
+        >
+          {t('readMore')}
+          <ExternalLink aria-hidden="true" />
+        </button>
+      </div>
+
       {open && (
         <section
           className="geonews-section"

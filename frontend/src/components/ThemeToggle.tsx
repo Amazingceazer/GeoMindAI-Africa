@@ -12,15 +12,26 @@ export function ThemeToggle({
 }) {
   const light = theme === 'light'
   const label = translate(light ? 'switchToDark' : 'switchToLight', language)
+
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-label={label}
+      aria-pressed={!light}
+      aria-roledescription="theme switch"
       title={label}
-      className="icon-btn"
+      className={`theme-switch ${light ? 'is-light' : 'is-dark'}`}
     >
-      {light ? <Moon className="h-4 w-4" strokeWidth={1.75} /> : <Sun className="h-4 w-4" strokeWidth={1.75} />}
+      <span className="theme-switch-symbol theme-switch-moon" aria-hidden="true">
+        <Moon size={14} strokeWidth={1.8} />
+      </span>
+
+      <span className="theme-switch-symbol theme-switch-sun" aria-hidden="true">
+        <Sun size={14} strokeWidth={1.8} />
+      </span>
+
+      <span className="theme-switch-thumb" aria-hidden="true" />
     </button>
   )
 }

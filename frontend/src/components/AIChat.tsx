@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, GripVertical, Mic, MicOff, X } from 'lucide-react'
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
-import { askGeoMind, getAnalysisIntent, type AnalysisMode, type GeoMindContext } from '../services/aiService'
+import { askGeoMind, getAnalysisIntent, type AdditionalAnalysisModules, type AnalysisMode, type GeoMindContext } from '../services/aiService'
 import type { WeatherAnalysis } from '../services/weatherService'
 import type { PollutionAnalysis, PollutionCategory } from '../services/pollutionService'
 import type { ChatMessage } from '../types'
@@ -98,6 +98,7 @@ export function AIChat({
     location?: string,
     radius?: number,
     category?: PollutionCategory,
+    additionalModules?: AdditionalAnalysisModules,
   ) => Promise<GeoMindContext>
   weatherAnalysis?: WeatherAnalysis
   pollutionAnalysis?: PollutionAnalysis
@@ -107,6 +108,7 @@ export function AIChat({
     { id: 1, sender: 'bot', text: translate('chatGreeting', language) },
   ])
   const [input, setInput] = useState('')
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const [useMapContext, setUseMapContext] = useState(true)
   const [isListening, setIsListening] = useState(false)
   const [voiceMessage, setVoiceMessage] = useState('')
@@ -127,6 +129,17 @@ export function AIChat({
   const [launcherPosition, setLauncherPosition] = useState<{ x?: number; y: number }>({ y: 20 })
   const t = (key: Parameters<typeof translate>[0], values?: Record<string, string | number>) =>
     translate(key, language, values)
+
+  // Keep the message composer readable as typed or transcribed text grows.
+  useEffect(() => {
+    const textarea = inputRef.current
+    if (!textarea) return
+
+    textarea.style.height = 'auto'
+    const maxHeight = 180
+    textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`
+    textarea.style.overflowY = textarea.scrollHeight > maxHeight ? 'auto' : 'hidden'
+  }, [input, open])
 
   const explainWithAI = async (messageId: number) => {
     const prompt = analysisPrompts[messageId]
@@ -413,12 +426,23 @@ export function AIChat({
     ])
     try {
       const intent = getAnalysisIntent(text)
-      const context: GeoMindContext = intent.analyses.length
+      const needsEvidence =
+        intent.analyses.length > 0 ||
+        intent.includeAgriculture ||
+        intent.includeCommunityReports ||
+        intent.includeCommunityPreparedness
+
+      const context: GeoMindContext = needsEvidence
         ? await onAnalysisRequest(
             intent.analyses,
             intent.location,
             intent.radius,
             intent.pollutionCategory,
+            {
+              agriculture: intent.includeAgriculture,
+              communityReports: intent.includeCommunityReports,
+              communityPreparedness: intent.includeCommunityPreparedness,
+            },
           )
         : {
             location: activePlace,
@@ -434,7 +458,7 @@ export function AIChat({
 
       const responseMessageId = ++id.current
 
-      if (intent.analyses.length > 0) {
+      if (needsEvidence) {
         setAnalysisPrompts(current => ({
           ...current,
           [responseMessageId]: {
@@ -600,9 +624,22 @@ export function AIChat({
             className="geomind-chat-composer flex shrink-0 flex-col gap-1 border-t border-line p-3"
           >
             <div className="flex gap-2">
-              <input
+              <textarea
+                ref={inputRef}
+                rows={1}
                 value={input}
                 onChange={event => setInput(event.target.value)}
+                onKeyDown={event => {
+                  if (
+                    event.key === 'Enter' &&
+                    !event.shiftKey &&
+                    !event.nativeEvent.isComposing
+                  ) {
+                    event.preventDefault()
+                    if (isListening) stopVoiceInput()
+                    void send()
+                  }
+                }}
                 placeholder={t('chatPlaceholder')}
                 aria-label={t('chatPlaceholder')}
                 className="geomind-chat-input min-w-0 flex-1 rounded-lg border px-3 py-2.5 text-sm outline-none"
@@ -744,7 +781,7 @@ function formatWeatherUpdate(analysis: WeatherAnalysis, language: Language) {
     `${t('weatherAssistantResult')}: ${hazard} — ${risk} (${basis}).`,
     `${t('weatherActionTitle')}:`,
     ...recommendationLines,
-    `${t('weatherExposedPeopleEstimate')}: ${analysis.exposed_people_estimate.toLocaleString(language)}.`,
+    `${t('weatherPopulationInArea')}: ${analysis.population.status === 'available' && analysis.population.total_population !== null ? analysis.population.total_population.toLocaleString(language) : t('weatherPopulationUnavailable')}.`,
     ...(analysis.exposed_groups.length
       ? [`${t('weatherVulnerableGroups')}: ${analysis.exposed_groups.map(group => t(groupKeys[group])).join(', ')}.`]
       : []),

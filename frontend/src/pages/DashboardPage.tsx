@@ -1,3 +1,4 @@
+import { GeoModuleIcon } from '../components/GeoModuleIcon'
 import { apiFetch } from '../services/api'
 import { stateHistory } from '../data/stateHistory'
 import { stateGeography } from '../data/stateGeography'
@@ -8,14 +9,19 @@ import {
   ChevronRight,
   CircleAlert,
   CloudSun,
+  Sprout,
+  ClipboardList,
   Download,
   FileText,
   GripVertical,
+  Home,
+  Map,
+  MessageCircle,
+  UserRound,
   HeartPulse,
   Loader2,
   LocateFixed,
   MapPin,
-  Newspaper,
   RefreshCw,
   Sparkles,
   ShieldCheck,
@@ -28,6 +34,8 @@ import dejavuSansUrl from 'dejavu-fonts-ttf/ttf/DejaVuSans.ttf?url'
 import { Brand } from '../components/Brand'
 import { GeoMap } from '../components/GeoMap'
 import { PollutionPanel } from '../components/PollutionPanel'
+import { FarmerIntelligencePanel } from '../components/FarmerIntelligencePanel'
+import { CommunityReportsPanel } from '../components/CommunityReportsPanel'
 import {
   CommunityResiliencePanel,
   readCommunityChecklistSnapshot,
@@ -38,7 +46,7 @@ import { ThemeToggle } from '../components/ThemeToggle'
 import type { FloodSite, Risk } from '../types'
 import { LanguageSelector } from '../components/LanguageSelector'
 import { translate, type Language, type TranslationKey } from '../i18n'
-import type { AnalysisMode } from '../services/aiService'
+import type { AdditionalAnalysisModules, AnalysisMode } from '../services/aiService'
 import type { GeoMindContext } from '../services/aiService'
 import { locateByIp, type IpLocation } from '../services/locationService'
 import {
@@ -59,9 +67,10 @@ import {
   createUnifiedAssessment,
   type ModuleEvidence,
 } from '../services/intelligenceService'
+import { fetchVerifiedCommunityReports } from '../services/reportsService'
 
 type Mode = AnalysisMode
-type WorkspacePanel = AnalysisMode | 'community'
+type WorkspacePanel = AnalysisMode | 'community' | 'farmer' | 'reports'
 type TargetKey = WeatherTargetKey
 
 const states: Record<string, [number, number]> = {
@@ -261,19 +270,70 @@ const defaults: Record<Exclude<Mode, 'weather' | 'pollution'>, Record<TargetKey,
   healthcare: { worship: false, mosque: false, school: false, hospital: true, market: false, public: false, community: false, health: true, outdoor: false },
 }
 
+export type WorkspaceExperience = 'community' | 'professional' | 'organisation'
+
+const experienceLabels: Record<Language, Record<WorkspaceExperience, string>> = {
+  en: { community: 'Community', professional: 'Professional', organisation: 'Organisation' },
+  ha: { community: 'Al’umma', professional: 'Kwararru', organisation: 'Ƙungiya' },
+  ig: { community: 'Obodo', professional: 'Ndị Ọkachamara', organisation: 'Nzukọ' },
+  yo: { community: 'Agbegbe', professional: 'Amọ̀ṣẹ́', organisation: 'Àjọ' },
+  pcm: { community: 'Community', professional: 'Professional', organisation: 'Organisation' },
+}
+
+const experienceGuidance: Record<Language, Record<WorkspaceExperience, string>> = {
+  en: {
+    community: 'Explore local flood exposure, weather conditions and access to essential services.',
+    professional: 'Review spatial layers, analysis areas and mapped facilities for evidence-led assessment.',
+    organisation: 'Assess community conditions, environmental exposure and access to essential services.',
+  },
+  ha: {
+    community: 'Bincika hadarin ambaliya, yanayin yanayi da samun muhimman ayyuka a yankinku.',
+    professional: 'Duba bayanan taswira, yankunan bincike da wuraren ayyuka domin tantancewa.',
+    organisation: 'Tantance yanayin al’umma, hadarin muhalli da samun muhimman ayyuka.',
+  },
+  ig: {
+    community: 'Nyocha ihe ize ndụ ide mmiri, ọnọdụ ihu igwe na ohere ịnweta ọrụ dị mkpa.',
+    professional: 'Nyochaa data maapụ, mpaghara nyocha na ebe ọrụ maka nyocha doro anya.',
+    organisation: 'Nyochaa ọnọdụ obodo, ihe egwu gburugburu ebe obibi na ohere ọrụ dị mkpa.',
+  },
+  yo: {
+    community: 'Ṣàyẹ̀wò ewu ìkún omi, ipò ojú ọjọ́ àti bí a ṣe lè rí àwọn iṣẹ́ pàtàkì ní agbègbè rẹ.',
+    professional: 'Ṣàyẹ̀wò àwọn àfikún àwòrán ilẹ̀, agbègbè ìṣàyẹ̀wò àti àwọn ibi iṣẹ́.',
+    organisation: 'Ṣàyẹ̀wò ipò àwùjọ, ewu àyíká àti bí àwọn ènìyàn ṣe ń rí àwọn iṣẹ́ pàtàkì.',
+  },
+  pcm: {
+    community: 'Check flood risk, weather condition and how people fit access important services for your area.',
+    professional: 'Review map layers, analysis areas and mapped facilities to support your assessment.',
+    organisation: 'Check community conditions, environmental exposure and access to important services.',
+  },
+}
+
 export function DashboardPage({
   onHome,
   theme,
   onToggleTheme,
   language,
   onLanguageChange,
+  initialExperience,
+  onExperienceChange,
 }: {
   onHome: () => void
   theme: 'dark' | 'light'
   onToggleTheme: () => void
   language: Language
   onLanguageChange: (language: Language) => void
+  initialExperience: WorkspaceExperience
+  onExperienceChange: (experience: WorkspaceExperience) => void
 }) {
+  const [experience, setExperience] = useState<WorkspaceExperience>(initialExperience)
+
+  const selectExperience = (next: WorkspaceExperience) => {
+    setExperience(next)
+    localStorage.setItem('geomind-experience', next)
+    onExperienceChange(next)
+  }
+
+
   const [ipLocation, setIpLocation] = useState<IpLocation | undefined>(readSavedIpLocation)
   const [mode, setMode] = useState<Mode>('flood')
   const [state, setState] = useState('Abuja')
@@ -290,6 +350,8 @@ export function DashboardPage({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [showChat, setShowChat] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [communityMenuOpen, setCommunityMenuOpen] = useState(false)
   const [sidebarExpanded, setSidebarExpanded] = useState(false)
   const [geoNewsOpen, setGeoNewsOpen] = useState(false)
   const [reportMenuOpen, setReportMenuOpen] = useState(false)
@@ -439,7 +501,7 @@ export function DashboardPage({
         'summary', state, mode,
         mode === 'weather' && weather ? weather.primary_risk.risk_level : '',
         '', '', center[0], center[1],
-        `radius_km=${radius}${mode === 'weather' && weather ? `; exposed_people_estimate=${weather.exposed_people_estimate}` : ''}${mode === 'pollution' ? `; status=${pollution?.status ?? 'not_run'}; category=${pollutionCategory}; provider=${pollution?.provider ?? 'not available'}; model=${pollution?.model ?? 'not available'}` : ''}`,
+        `radius_km=${radius}${mode === 'weather' && weather ? `; modelled_area_population=${weather.population.total_population ?? 'unavailable'}; population_year=${weather.population.data_year ?? 'unavailable'}; population_source=${weather.population.data_source ?? 'unavailable'}` : ''}${mode === 'pollution' ? `; status=${pollution?.status ?? 'not_run'}; category=${pollutionCategory}; provider=${pollution?.provider ?? 'not available'}; model=${pollution?.model ?? 'not available'}` : ''}`,
       ],
       ...weatherRows,
       ...siteRows,
@@ -551,8 +613,9 @@ export function DashboardPage({
         `${t('weatherPrimaryRisk')}: ${t(weatherHazardTranslationKeys[weather.primary_risk.hazard] ?? 'weatherPrimaryRisk')} — ${t(weatherRiskTranslationKeys[weather.primary_risk.risk_level])}`,
         `${t('weatherFacilities')}: ${weather.facility_count}`,
         `${t('weatherExposedFacilities')}: ${weather.exposed_facility_count}`,
-        `${t('weatherExposedPeopleEstimate')}: ${weather.exposed_people_estimate.toLocaleString(language)}`,
-        `${t('weatherPopulationDisclaimer')}`,
+        `${t('weatherPopulationInArea')}: ${weather.population.total_population !== null ? weather.population.total_population.toLocaleString(language) : t('weatherPopulationUnavailable')}`,
+        `${t('weatherPopulationDisclaimer', { year: weather.population.data_year ?? '—' })}`,
+        `${weather.population.data_source ?? t('weatherPopulationUnavailable')}`,
         `${t('weatherVulnerableGroups')}: ${weather.exposed_groups.map(group => t(vulnerableGroupTranslationKeys[group])).join(', ') || t('weatherActionNoGroups')}`,
         `${t('weatherActionTitle')}:`,
         ...weather.recommendations.map(recommendation =>
@@ -723,6 +786,7 @@ export function DashboardPage({
     requestedPlace?: string,
     requestedRadius?: number,
     requestedCategory?: PollutionCategory,
+    requestedModules?: AdditionalAnalysisModules,
   ): Promise<GeoMindContext> => {
     const requestedState =
       requestedPlace && Object.prototype.hasOwnProperty.call(states, requestedPlace) ? requestedPlace : state
@@ -781,6 +845,16 @@ export function DashboardPage({
       mapFeatures = [...mapFeatures, ...result.sites]
       if (result.source === 'sample') mapDataSource = 'sample'
     }
+    // Farm questions need current weather context even when the user
+    // did not explicitly request the Weather analysis mode.
+    if (requestedModules?.agriculture && !modes.includes('weather')) {
+      weatherAnalysis = await runWeatherAnalysis(
+        requestedCoordinates,
+        requestedRadius ?? radius,
+        weatherTargets,
+      )
+    }
+
     // Build a transparent evidence record from the modules that ran.
     const unifiedModules: Record<string, ModuleEvidence> = {}
 
@@ -852,16 +926,20 @@ export function DashboardPage({
               `Weather forecast screening is available. Primary risk: ${weatherAnalysis.primary_risk.hazard} ` +
               `(${weatherAnalysis.primary_risk.risk_level}). ` +
               `Current temperature: ${weatherAnalysis.weather.current.temperature_c}°C. ` +
+              `Modelled population in the selected ${weatherAnalysis.analysis_area.radius_km} km area: ${
+                weatherAnalysis.population.total_population !== null
+                  ? weatherAnalysis.population.total_population.toLocaleString()
+                  : 'unavailable'
+              }. This is not a confirmed weather-exposed population. ` +
               (weatherAnalysis.facility_data_status === 'available'
-                ? `Mapped facilities returned: ${weatherAnalysis.facility_count}; estimated exposed people: ${weatherAnalysis.exposed_people_estimate}.`
-                : 'OpenStreetMap facility retrieval failed; facility exposure could not be assessed.'),
+                ? `Mapped facilities returned: ${weatherAnalysis.facility_count}; facilities with elevated screening scores: ${weatherAnalysis.exposed_facility_count}.`
+                : 'OpenStreetMap facility retrieval failed; facility screening could not be assessed.'),
             findings: [
               `Primary risk basis: ${weatherAnalysis.primary_risk.basis}`,
               ...(weatherAnalysis.facility_data_status === 'available'
                 ? [
                     `Mapped facilities returned: ${weatherAnalysis.facility_count}`,
-                    `Exposed facilities: ${weatherAnalysis.exposed_facility_count}`,
-                    `Estimated exposed people: ${weatherAnalysis.exposed_people_estimate}`,
+                    `Facilities with elevated screening scores: ${weatherAnalysis.exposed_facility_count}`,
                   ]
                 : ['Facility lookup unavailable; facility counts and exposure estimates are not reported.']),
               `Weather screening confidence: ${weatherAnalysis.confidence}`,
@@ -908,47 +986,164 @@ export function DashboardPage({
           }
     }
 
-    // Only self-reported checklist completion counts are shared with the
-    // assessment. No document contents or personal details are transmitted.
-    const communitySnapshot = readCommunityChecklistSnapshot(
-      requestedLocation,
-      requestedCoordinates[0],
-      requestedCoordinates[1],
-    )
+    if (requestedModules?.agriculture) {
+      const marketSites = mapFeatures.filter(site =>
+        site.type.toLowerCase().includes('market'),
+      )
 
-    unifiedModules.community = communitySnapshot.hasRecord
-      ? {
+      unifiedModules.agriculture = weatherAnalysis
+        ? {
+            status: 'partial',
+            evidence_type: 'contextual',
+            provider: [
+              ...weatherAnalysis.data_sources,
+              ...(marketSites.length ? ['OpenStreetMap'] : []),
+            ].join(', '),
+            retrieved_at: weatherAnalysis.retrieved_at,
+            spatial_scope: `${requestedRadius ?? radius} km selected-area screening`,
+            summary:
+              `Farm planning context is based on retrieved weather information. ` +
+              `Primary weather risk: ${weatherAnalysis.primary_risk.hazard} ` +
+              `(${weatherAnalysis.primary_risk.risk_level}). ` +
+              `Mapped market features available in this analysis context: ${marketSites.length}.`,
+            findings: [
+              `Weather risk basis: ${weatherAnalysis.primary_risk.basis}.`,
+              `Current temperature: ${weatherAnalysis.weather.current.temperature_c}°C.`,
+              `Current precipitation: ${weatherAnalysis.weather.current.precipitation_mm} mm.`,
+              `Mapped OSM market features available in this analysis context: ${marketSites.length}.`,
+              'Mapped markets are geographic records, not confirmed produce buyers.',
+            ],
+            limitations: [
+              'No field-specific soil sampling or soil-quality measurement was performed.',
+              'Soil pH and nutrient levels are unavailable.',
+              'Crop suitability and planting calendars have not been validated for the selected field.',
+              'No yield forecast or crop disease diagnosis was performed.',
+              'No live crop prices, buyer demand or confirmed market connections were retrieved.',
+              'Weather screening is contextual guidance, not a farm-specific agronomic prescription.',
+            ],
+            confidence: weatherAnalysis.confidence,
+          }
+        : {
+            status: 'unavailable',
+            evidence_type: 'unavailable',
+            summary: 'Farm intelligence could not retrieve usable weather evidence.',
+            findings: [],
+            limitations: [
+              'No usable weather analysis was returned.',
+              'Soil, crop suitability, yield and market-demand information were not assessed.',
+            ],
+          }
+    }
+
+    if (requestedModules?.communityPreparedness) {
+      // Only self-reported checklist completion counts are shared with the
+      // assessment. No document contents or personal details are transmitted.
+      const communitySnapshot = readCommunityChecklistSnapshot(
+        requestedLocation,
+        requestedCoordinates[0],
+        requestedCoordinates[1],
+      )
+
+      unifiedModules.community = communitySnapshot.hasRecord
+        ? {
+            status: 'partial',
+            evidence_type: 'self_reported',
+            provider: 'GeoMindAI local preparedness checklist',
+            retrieved_at: new Date().toISOString(),
+            spatial_scope: `${requestedRadius ?? radius} km selected-area checklist`,
+            summary:
+              `The user marked ${communitySnapshot.completedCount} of ` +
+              `${communitySnapshot.totalCount} preparedness and document-protection ` +
+              'checklist items as complete for this selected area.',
+            findings: [
+              `Self-reported checklist completion: ${communitySnapshot.completedCount}/${communitySnapshot.totalCount}.`,
+            ],
+            limitations: [
+              'Checklist completion is self-reported and has not been independently verified.',
+              'Checklist progress is stored locally in this browser for this selected area.',
+              'No document contents, identity details or uploaded files are included.',
+              'No verified local emergency contacts, evacuation routes or live alerts were retrieved.',
+              'This checklist is not a measured community resilience score.',
+            ],
+          }
+        : {
+            status: 'unavailable',
+            evidence_type: 'unavailable',
+            summary: 'No preparedness checklist progress has been recorded for this selected area in this browser.',
+            findings: [],
+            limitations: [
+              'No checklist response has been recorded; this does not mean the community is unprepared.',
+              'No document contents, identity details or uploaded files are included.',
+              'No verified local emergency contacts, evacuation routes or live alerts were retrieved.',
+            ],
+          }
+    }
+
+    if (requestedModules?.communityReports) {
+      try {
+        const response = await fetchVerifiedCommunityReports(
+          requestedCoordinates[0],
+          requestedCoordinates[1],
+          requestedRadius ?? radius,
+        )
+
+        const categoryCounts = response.reports.reduce<Record<string, number>>(
+          (counts, report) => {
+            counts[report.category] = (counts[report.category] ?? 0) + 1
+            return counts
+          },
+          {},
+        )
+
+        const categoryFindings = Object.entries(categoryCounts).map(
+          ([category, count]) => `${category.replace(/_/g, ' ')}: ${count}`,
+        )
+
+        const distanceFindings = response.reports
+          .filter(report => typeof report.distance_km === 'number')
+          .slice(0, 8)
+          .map(report => `A moderator-reviewed ${report.category.replace(/_/g, ' ')} report is approximately ${report.distance_km} km from the selected point.`)
+
+        unifiedModules.community_reports = {
           status: 'partial',
           evidence_type: 'self_reported',
-          provider: 'GeoMindAI local preparedness checklist',
+          provider: 'GeoMindAI Community Reports',
           retrieved_at: new Date().toISOString(),
-          spatial_scope: `${requestedRadius ?? radius} km selected-area checklist`,
+          spatial_scope: `${requestedRadius ?? radius} km radius`,
           summary:
-            `The user marked ${communitySnapshot.completedCount} of ` +
-            `${communitySnapshot.totalCount} preparedness and document-protection ` +
-            'checklist items as complete for this selected area.',
+            `${response.count} moderator-reviewed community-submitted report(s) ` +
+            `were returned within the selected radius. ` +
+            'Moderator review does not independently establish ground truth.',
           findings: [
-            `Self-reported checklist completion: ${communitySnapshot.completedCount}/${communitySnapshot.totalCount}.`,
-          ],
+            `Reports returned by the radius-filtered API: ${response.count}.`,
+            ...categoryFindings,
+            ...distanceFindings,
+          ].slice(0, 20),
           limitations: [
-            'Checklist completion is self-reported and has not been independently verified.',
-            'Checklist progress is stored locally in this browser for this selected area.',
-            'No document contents, identity details or uploaded files are included.',
-            'No verified local emergency contacts, evacuation routes or live alerts were retrieved.',
-            'This checklist is not a measured community resilience score.',
+            'Reports are community-submitted and self-reported.',
+            'Moderator review is not independent field verification.',
+            'Reports without coordinates cannot be assigned a distance and are excluded from radius-based results.',
+            'The reports are not official emergency alerts or guaranteed ground truth.',
+            'Descriptions, reporter identities, report IDs, exact coordinates and media attachments are excluded from AI evidence.',
+            response.notice,
           ],
         }
-      : {
-          status: 'unavailable',
+      } catch (error) {
+        unifiedModules.community_reports = {
+          status: 'error',
           evidence_type: 'unavailable',
-          summary: 'No preparedness checklist progress has been recorded for this selected area in this browser.',
+          provider: 'GeoMindAI Community Reports',
+          summary: 'Community reports could not be retrieved for this selected area.',
           findings: [],
           limitations: [
-            'No checklist response has been recorded; this does not mean the community is unprepared.',
-            'No document contents, identity details or uploaded files are included.',
-            'No verified local emergency contacts, evacuation routes or live alerts were retrieved.',
+            error instanceof Error
+              ? `Report service error: ${error.message}`
+              : 'The report service did not return a usable response.',
+            'Unavailable reports must not be interpreted as zero incidents.',
           ],
         }
+      }
+    }
 
     let unifiedAssessment
     let unifiedAssessmentError: string | undefined
@@ -979,6 +1174,7 @@ export function DashboardPage({
       pollutionCategory: selectedPollutionCategory,
       mapFeatures,
       mapDataSource,
+      assessmentModules: Object.keys(unifiedModules),
       unifiedAssessment,
       unifiedAssessmentError,
     }
@@ -1152,7 +1348,10 @@ export function DashboardPage({
 
   return (
     <>
-    <main className={`flood-app ${sidebarExpanded ? 'sidebar-expanded' : 'sidebar-collapsed'}`}>
+    <main
+      className={`flood-app ${sidebarExpanded ? 'sidebar-expanded' : 'sidebar-collapsed'}`}
+      data-experience={experience}
+    >
       <aside className="flood-sidebar">
         <div className="sidebar-header">
           <div className="sidebar-brand">
@@ -1195,6 +1394,9 @@ export function DashboardPage({
                   ? t('pollutionCoordinateNote')
                   : t('weatherDescription')}{' '}
             {t('liveAnalysisDescription')}
+          </p>
+          <p className="experience-context">
+            {experienceGuidance[language][experience]}
           </p>
         </div>
 
@@ -1456,6 +1658,7 @@ export function DashboardPage({
             </span>
           </div>
           <div className="top-actions">
+
             <button
               type="button"
               className="geonews-nav-link"
@@ -1468,20 +1671,6 @@ export function DashboardPage({
                 ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 : <LocateFixed className="h-4 w-4" aria-hidden="true" />}
               <span>{t(locationLoading ? 'locating' : 'locateMe')}</span>
-            </button>
-            <LanguageSelector language={language} onChange={onLanguageChange} />
-            <ThemeToggle theme={theme} onToggle={onToggleTheme} language={language} />
-            <button
-              type="button"
-              className="geonews-nav-link"
-              aria-expanded={geoNewsOpen}
-              aria-controls="geonews-panel"
-              aria-label={t('geoNewsTitle')}
-              title={t('geoNewsTitle')}
-              onClick={() => setGeoNewsOpen(true)}
-            >
-              <Newspaper className="h-4 w-4" aria-hidden="true" />
-              <span>{t('geoNewsTitle')}</span>
             </button>
             <div className="report-download">
               <button
@@ -1525,8 +1714,15 @@ export function DashboardPage({
           {reportError && <p className="report-download-error" role="alert">{reportError}</p>}
         </header>
 
+        <GeoMindNews
+          language={language}
+          open={geoNewsOpen}
+          onOpen={() => setGeoNewsOpen(true)}
+          onClose={() => setGeoNewsOpen(false)}
+        />
+
         <div className="assessment-body">
-          <div className="map-stage">
+          <div className="map-stage" id="geomind-map">
             <GeoMap
               center={center}
               radius={radius}
@@ -1541,7 +1737,125 @@ export function DashboardPage({
               <span className="live-dot" /> {t('liveOpenStreetMap')}{' '}
               <small>© OpenStreetMap contributors</small>
             </div>
-            {activePanel && activePanel !== 'weather' && activePanel !== 'pollution' && activePanel !== 'community' && (
+          </div>
+
+          <div className="analysis-workspace-content" id="analysis-workspace">
+            <nav className="workspace-controls" aria-label="Intelligence modules">
+              <button
+                type="button"
+                className={mode === 'flood' ? 'active' : ''}
+                aria-pressed={mode === 'flood'}
+                onClick={() => {
+                  changeMode('flood')
+                  setActivePanel(null)
+                }}
+              >
+                <span className="geo-module-icon"><GeoModuleIcon kind="flood" /></span>
+                <span>Flood Risk</span>
+              </button>
+
+              <button
+                type="button"
+                className={mode === 'healthcare' ? 'active' : ''}
+                aria-pressed={mode === 'healthcare'}
+                onClick={() => {
+                  changeMode('healthcare')
+                  setActivePanel(null)
+                }}
+              >
+                <span className="geo-module-icon"><GeoModuleIcon kind="healthcare" /></span>
+                <span>Healthcare Distance</span>
+              </button>
+
+              <button
+                type="button"
+                className={mode === 'weather' ? 'active' : ''}
+                aria-pressed={mode === 'weather'}
+                onClick={() => {
+                  changeMode('weather')
+                  setActivePanel(null)
+                }}
+              >
+                <span className="geo-module-icon"><GeoModuleIcon kind="weather" /></span>
+                <span>Weather Vulnerability</span>
+              </button>
+
+              <button
+                type="button"
+                className={mode === 'pollution' ? 'active' : ''}
+                aria-pressed={mode === 'pollution'}
+                onClick={() => {
+                  changeMode('pollution')
+                  setActivePanel(null)
+                }}
+              >
+                <span className="geo-module-icon"><GeoModuleIcon kind="pollution" /></span>
+                <span>Pollution Intelligence</span>
+              </button>
+
+              <button
+                type="button"
+                className={activePanel === 'farmer' ? 'active' : ''}
+                aria-pressed={activePanel === 'farmer'}
+                onClick={() => setActivePanel(current => current === 'farmer' ? null : 'farmer')}
+              >
+                <span className="geo-module-icon"><GeoModuleIcon kind="farmer" /></span>
+                <span>Farmer Intelligence</span>
+              </button>
+            </nav>
+
+            {communityMenuOpen && (
+              <section
+                className="community-module-menu"
+                id="community-module-menu"
+                aria-label="Community"
+              >
+                <div className="community-module-menu-heading">
+                  <div>
+                    <span className="section-kicker">COMMUNITY</span>
+                    <h2>Community services</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="community-menu-close"
+                    onClick={() => setCommunityMenuOpen(false)}
+                    aria-label="Close community menu"
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="community-module-grid">
+                  <button
+                    type="button"
+                    className={activePanel === 'community' ? 'active' : ''}
+                    aria-pressed={activePanel === 'community'}
+                    onClick={() => {
+                      setActivePanel(current => current === 'community' ? null : 'community')
+                      setCommunityMenuOpen(false)
+                    }}
+                  >
+                    <span className="geo-module-icon"><GeoModuleIcon kind="resilience" /></span>
+                    <span>Community Resilience</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={activePanel === 'reports' ? 'active' : ''}
+                    aria-pressed={activePanel === 'reports'}
+                    onClick={() => {
+                      setActivePanel(current => current === 'reports' ? null : 'reports')
+                      setCommunityMenuOpen(false)
+                    }}
+                  >
+                    <span className="geo-module-icon"><GeoModuleIcon kind="reports" /></span>
+                    <span>Community Reports</span>
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {activePanel && activePanel !== 'weather' && activePanel !== 'pollution' && activePanel !== 'community' && activePanel !== 'farmer' && activePanel !== 'reports' && (
               <aside className={`results-panel results-panel-${mode}`}>
             <div className="results-heading">
               <div>
@@ -1729,50 +2043,30 @@ export function DashboardPage({
                 onClose={() => setActivePanel(null)}
               />
             )}
-            <nav className="workspace-controls" aria-label={t('analysisMode')}>
-              <button
-                type="button"
-                className={mode === 'flood' ? 'active' : ''}
-                aria-pressed={mode === 'flood'}
-                onClick={() => changeMode('flood')}
-              >
-                <Waves className="h-4 w-4" /> {t('floodRisk')}
-              </button>
-              <button
-                type="button"
-                className={mode === 'healthcare' ? 'active' : ''}
-                aria-pressed={mode === 'healthcare'}
-                onClick={() => changeMode('healthcare')}
-              >
-                <HeartPulse className="h-4 w-4" /> {t('healthcareDistance')}
-              </button>
-              <button
-                type="button"
-                className={mode === 'weather' ? 'active' : ''}
-                aria-pressed={mode === 'weather'}
-                onClick={() => changeMode('weather')}
-              >
-                <CloudSun className="h-4 w-4" /> {t('weatherVulnerability')}
-              </button>
-              <button
-                type="button"
-                className={mode === 'pollution' ? 'active' : ''}
-                aria-pressed={mode === 'pollution'}
-                onClick={() => changeMode('pollution')}
-              >
-                <Wind className="h-4 w-4" /> {t('pollutionIntelligence')}
-              </button>
-              <button
-                type="button"
-                className={activePanel === 'community' ? 'active' : ''}
-                aria-pressed={activePanel === 'community'}
-                onClick={() => setActivePanel(current => current === 'community' ? null : 'community')}
-              >
-                <ShieldCheck className="h-4 w-4" /> Community Resilience
-              </button>
-            </nav>
+            {activePanel === 'farmer' && (
+              <FarmerIntelligencePanel
+                location={customMapLocation ? locationName || state : state}
+                weather={weather}
+                weatherLoading={weatherLoading}
+                markets={sites}
+                onRefresh={() => void runWeatherAnalysis()}
+                onClose={() => setActivePanel(null)}
+                language={language}
+              />
+            )}
+            {activePanel === 'reports' && (
+              <CommunityReportsPanel
+                location={customMapLocation ? locationName || state : state}
+                latitude={center[0]}
+                longitude={center[1]}
+                radiusKm={radius}
+                language={language}
+                onClose={() => setActivePanel(null)}
+              />
+            )}
+
           </div>
-        </div>
+          </div>
 
         <AIChat
           locationMessage={locationMessage}
@@ -1787,14 +2081,109 @@ export function DashboardPage({
           pollutionAnalysis={mode === 'pollution' ? pollution : undefined}
           pollutionCategory={mode === 'pollution' ? pollutionCategory : undefined}
         />
+
+        <nav className="geomind-bottom-nav" id="geomind-bottom-nav" aria-label="Main navigation">
+          <button type="button" onClick={onHome} aria-label="Home">
+            <GeoModuleIcon kind="home" />
+            <span>Home</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              document.getElementById('geomind-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }}
+            aria-label="Map"
+          >
+            <GeoModuleIcon kind="map" />
+            <span>Map</span>
+          </button>
+
+          <button
+            type="button"
+            className={showChat ? 'is-active' : ''}
+            aria-pressed={showChat}
+            onClick={() => setShowChat(value => !value)}
+            aria-label="ChatGeoMindAI"
+          >
+            <GeoModuleIcon kind="chat" />
+            <span>ChatGeoMindAI</span>
+          </button>
+
+          <button
+            type="button"
+            className={communityMenuOpen ? 'is-active' : ''}
+            aria-pressed={communityMenuOpen}
+            aria-expanded={communityMenuOpen}
+            aria-controls="community-module-menu"
+            onClick={() => {
+              setCommunityMenuOpen(value => !value)
+              setProfileOpen(false)
+              document.getElementById('analysis-workspace')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+              })
+            }}
+            aria-label="Community"
+          >
+            <GeoModuleIcon kind="community" />
+            <span>Community</span>
+          </button>
+
+          <button
+            type="button"
+            className={profileOpen ? 'is-active' : ''}
+            aria-expanded={profileOpen}
+            aria-controls="geomind-preferences"
+            onClick={() => {
+              setProfileOpen(value => !value)
+              setCommunityMenuOpen(false)
+            }}
+            aria-label="Profile and preferences"
+          >
+            <GeoModuleIcon kind="profile" />
+            <span>Profile</span>
+          </button>
+        </nav>
+
+        {profileOpen && (
+          <section className="geomind-preferences" id="geomind-preferences" aria-label="Profile preferences">
+            <header>
+              <strong>Preferences</strong>
+              <button type="button" onClick={() => setProfileOpen(false)} aria-label="Close preferences">
+                <X aria-hidden="true" />
+              </button>
+            </header>
+
+            <div className="geomind-preference-row">
+              <span>Language</span>
+              <LanguageSelector language={language} onChange={onLanguageChange} />
+            </div>
+
+            <div className="geomind-preference-row">
+              <span>Appearance</span>
+              <ThemeToggle theme={theme} onToggle={onToggleTheme} language={language} />
+            </div>
+
+            <div className="geomind-preference-experience">
+              <span>Workspace experience</span>
+              {(['community', 'professional', 'organisation'] as const).map(option => (
+                <button
+                  key={option}
+                  type="button"
+                  className={experience === option ? 'is-current' : ''}
+                  aria-pressed={experience === option}
+                  onClick={() => selectExperience(option)}
+                >
+                  {experienceLabels[language][option]}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
       </section>
     </main>
-    <GeoMindNews
-      language={language}
-      open={geoNewsOpen}
-      onOpen={() => setGeoNewsOpen(true)}
-      onClose={() => setGeoNewsOpen(false)}
-    />
+
     </>
   )
 }
@@ -1919,13 +2308,14 @@ function WeatherPanel({
               <strong>{analysis.facility_data_status === 'available' ? analysis.exposed_facility_count : '—'}</strong>
             </div>
             <div>
-              <span>{t('weatherExposedPeopleEstimate')}</span>
-              <strong>{analysis.facility_data_status === 'available' ? analysis.exposed_people_estimate.toLocaleString(language) : '—'}</strong>
+              <span>{t('weatherPopulationInArea')}</span>
+              <strong>{analysis.population.total_population !== null ? analysis.population.total_population.toLocaleString(language) : t('weatherPopulationUnavailable')}</strong>
             </div>
           </div>
-          {analysis.facility_data_status === 'available' && (
-            <p className="weather-population-disclaimer">{t('weatherPopulationDisclaimer')}</p>
-          )}
+          <p className="weather-population-disclaimer">
+            {t('weatherPopulationDisclaimer', { year: analysis.population.data_year ?? '—' })}
+            {analysis.population.data_source ? ` ${analysis.population.data_source}.` : ''}
+          </p>
           {analysis.exposed_groups.length > 0 && (
             <section className="weather-section">
               <h3>{t('weatherVulnerableGroups')}</h3>
@@ -1978,7 +2368,7 @@ function WeatherPanel({
                     <span>
                       <strong>{facility.name}</strong>
                       <small>
-                        {facility.type.replace(/_/g, ' ')} · {facility.vulnerable_people_estimate} {t('weatherEstimatedPeople')}
+                        {facility.type.replace(/_/g, ' ')}
                         {facility.vulnerable_groups.length > 0
                           ? ` · ${facility.vulnerable_groups.map(group => t(vulnerableGroupTranslationKeys[group])).join(', ')}`
                           : ''}
@@ -2016,14 +2406,14 @@ function WeatherRecommendationWidget({
   analysis: WeatherAnalysis
   language: Language
 }) {
-  const [position, setPosition] = useState({ x: 16, y: 70 })
+  const [position, setPosition] = useState({ x: 0, y: 0 })
   const widgetRef = useRef<HTMLElement>(null)
   const dragStart = useRef<{ pointerX: number; pointerY: number; x: number; y: number } | null>(null)
   const t = (key: TranslationKey, values?: Record<string, string | number>) =>
     translate(key, language, values)
 
   const clampPosition = (x: number, y: number) => {
-    const stage = widgetRef.current?.closest('.map-stage')
+    const stage = widgetRef.current?.closest('.analysis-workspace-content')
     if (!stage || !widgetRef.current) return { x, y }
     return {
       x: Math.max(8, Math.min(x, stage.clientWidth - widgetRef.current.offsetWidth - 8)),
@@ -2075,7 +2465,7 @@ function WeatherRecommendationWidget({
     <aside
       ref={widgetRef}
       className="weather-recommendations"
-      style={{ left: position.x, top: position.y }}
+      style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
       aria-label={t('weatherActionTitle')}
       aria-live="polite"
     >
@@ -2104,8 +2494,8 @@ function WeatherRecommendationWidget({
         <div className="weather-exposure-estimate">
           <Users className="h-4 w-4 shrink-0" />
           <span>
-            <strong>{analysis.facility_data_status === 'available' ? analysis.exposed_people_estimate.toLocaleString(language) : '—'}</strong>
-            <small>{t('weatherExposedPeopleEstimate')}</small>
+            <strong>{analysis.population.total_population !== null ? analysis.population.total_population.toLocaleString(language) : t('weatherPopulationUnavailable')}</strong>
+            <small>{t('weatherPopulationInArea')}</small>
           </span>
         </div>
         {analysis.exposed_groups.length > 0 ? (
@@ -2135,7 +2525,7 @@ function WeatherRecommendationWidget({
             </li>
           ))}
         </ul>
-        <p className="weather-action-note">{t('weatherPopulationDisclaimer')}</p>
+        <p className="weather-action-note">{t('weatherPopulationDisclaimer', { year: analysis.population.data_year ?? '—' })}</p>
       </div>
     </aside>
   )
